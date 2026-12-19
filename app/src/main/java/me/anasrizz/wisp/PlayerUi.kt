@@ -235,7 +235,7 @@ private fun Full(p: WispPlayer) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(p.muted, { p.mute(!p.muted) }, label = { Text("Mute") })
                 FilterChip(p.loop, { p.loopTo(!p.loop) }, label = { Text("Loop") })
-                FilterChip(p.captions, { p.setCaptions(!p.captions) }, label = { Text("Captions") })
+                FilterChip(p.captions, { p.showCaptions(!p.captions) }, label = { Text("Captions") })
             }
             if (!p.audio) {
                 Text("Picture", style = MaterialTheme.typography.titleMedium)

@@ -108,7 +108,7 @@ class WispPlayer(private val act: MainActivity) {
     fun mute(on: Boolean) { muted = on; if (mirror) cmd("mute") { put("m", on) } else player?.volume = if (on) 0f else 1f }
     fun loopTo(on: Boolean) { loop = on; if (mirror) cmd("loop") { put("l", on) } else player?.repeatMode = if (on) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF }
     fun pageFullscreen() { cmd("fs") }
-    fun setCaptions(on: Boolean) {
+    fun showCaptions(on: Boolean) {
         captions = on
         player?.let { it.trackSelectionParameters = it.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !on).build() }
     }
