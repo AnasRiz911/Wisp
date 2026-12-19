@@ -64,7 +64,7 @@ class MainActivity : ComponentActivity() {
     // Fail-safe, always on, no setting: after 5 minutes without touch or playback everything is wiped.
     private val idleWipe = Runnable {
         if (player.open && player.playing) { resetIdle(); return@Runnable }
-        wipe(); Toast.makeText(this, "Wiped after 5 minutes of inactivity", Toast.LENGTH_LONG).show()
+        bypass = false; wipe(); recheck(); Toast.makeText(this, "Wiped after 5 minutes of inactivity", Toast.LENGTH_LONG).show()
     }
     private fun resetIdle() { idle.removeCallbacks(idleWipe); idle.postDelayed(idleWipe, 5 * 60 * 1000L) }
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean { resetIdle(); return super.dispatchTouchEvent(ev) }
@@ -84,6 +84,7 @@ class MainActivity : ComponentActivity() {
         val rt = runtime(this)
         tor = prefs.getBoolean("tor", false)
         routeJava()
+        vpnOn = readVpn()
         player = WispPlayer(this)
         player.send = { m -> runCatching { port?.postMessage(m) } }
         // If a found stream will not play, the page's own video is shown under Wisp's controls instead.
@@ -99,6 +100,8 @@ class MainActivity : ComponentActivity() {
             setBackgroundColor(Ui.BG)
             addView(ImageView(context).apply { setImageResource(R.drawable.logo) }, LinearLayout.LayoutParams(360, 360))
             addView(TextView(context).apply { text = "Wisp"; textSize = 32f; setTextColor(Ui.ACCENT); gravity = Gravity.CENTER })
+            status = TextView(context).apply { textSize = 14f; gravity = Gravity.CENTER; setPadding(40, 0, 40, 24); setOnClickListener { protectSheet() } }
+            addView(status)
             addView(TextView(context).apply {
                 text = "Nothing is saved.\nEverything is wiped when you leave."
                 textSize = 15f; setTextColor(Color.LTGRAY); gravity = Gravity.CENTER; setPadding(0, 24, 0, 0)
@@ -120,7 +123,7 @@ class MainActivity : ComponentActivity() {
             addView(icon(R.drawable.ic_back, "Back") { if (canGoBack) session.goBack() }, LinearLayout.LayoutParams(112, 112))
             addView(address, LinearLayout.LayoutParams(0, 112, 1f).apply { setMargins(8, 0, 8, 0) })
             addView(icon(R.drawable.ic_reload, "Reload") { session.reload() }, LinearLayout.LayoutParams(112, 112))
-            shield = icon(R.drawable.ic_shield, "Connection: tap to switch between direct and Tor") { switchNet() }
+            shield = icon(R.drawable.ic_shield, "Connection: tap to switch between direct and Tor") { protectSheet() }
             addView(shield, LinearLayout.LayoutParams(112, 112))
             addView(icon(R.drawable.ic_clear, "Clear everything") { wipe() }, LinearLayout.LayoutParams(112, 112))
             addView(icon(R.drawable.ic_menu, "Menu") { menu() }, LinearLayout.LayoutParams(112, 112))
@@ -145,6 +148,10 @@ class MainActivity : ComponentActivity() {
         wipe()
         // The page is not loaded until the blocker is ready, so the first page is already filtered.
         installExtensions(rt)
+        cm.registerDefaultNetworkCallback(netCb)
+        recheck()
+        if (tor) orbotUp { orbotOk = it; recheck() }
+        idle.postDelayed(poll, 3000)
         onBackPressedDispatcher.addCallback(this) {
             when {
                 player.open -> player.close()
@@ -154,8 +161,7 @@ class MainActivity : ComponentActivity() {
                 else -> finish()
             }
         }
-        if (tor) orbotUp { if (!it) orbotSheet() }
-        if (prefs.getBoolean("auto", true)) Updates.check(this)
+        if (prefs.getBoolean("auto", true) && secure()) Updates.check(this)
         handle(intent)
     }
 
@@ -177,6 +183,7 @@ class MainActivity : ComponentActivity() {
                 val uri = request.uri
                 val scheme = Uri.parse(uri).scheme
                 if (!(scheme == "http" || scheme == "https" || uri == "about:blank")) return GeckoResult.fromValue(AllowOrDeny.DENY)
+                if (!secure() && uri != "about:blank") return GeckoResult.fromValue(AllowOrDeny.DENY)
                 if (uri == "about:blank") return GeckoResult.fromValue(AllowOrDeny.ALLOW)
                 val site = siteOf(uri)
                 val typed = request.isDirectNavigation
@@ -193,7 +200,7 @@ class MainActivity : ComponentActivity() {
                 return null
             }
             override fun onLoadError(s: GeckoSession, uri: String?, error: WebRequestError): GeckoResult<String>? {
-                Sheet(this@MainActivity, "Can't load page", if (tor) "Orbot may have stopped. Check it is connected, or tap the shield to go direct." else "Check your connection and try again.")
+                Sheet(this@MainActivity, "Can't load page", if (tor) "Orbot may have stopped. Check it is connected." else "Check your connection and try again.")
                     .button("Try again") { s.loadUri(uri ?: "about:blank") }.button("Close").show()
                 return null
             }
@@ -224,7 +231,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handle(intent) }
 
-    private fun load(url: String) {
+    private fun load(url: String, force: Boolean = false) {
+        if (!secure() && !force) { queued = url; if (!locked) recheck() else protectSheet(); return }
         if (blockerReady && netReady) session.loadUri(url) else queued = url
     }
 
@@ -270,7 +278,7 @@ class MainActivity : ComponentActivity() {
         flush()
     }
 
-    private fun flush() { if (blockerReady && netReady) queued?.let { queued = null; session.loadUri(it) } }
+    private fun flush() { if (blockerReady && netReady && secure()) queued?.let { queued = null; session.loadUri(it) } }
 
     private fun media(message: Any) {
         val m = message as? JSONObject ?: return
@@ -332,7 +340,6 @@ class MainActivity : ComponentActivity() {
         routeJava()
         runCatching { port?.postMessage(JSONObject().put("c", "net").put("tor", tor)) }
         if (port != null) { netReady = true; flush() }
-        shield.setColorFilter(if (tor) Ui.ACCENT else Color.WHITE)
     }
 
     private fun routeJava() {
@@ -343,26 +350,84 @@ class MainActivity : ComponentActivity() {
         })
     }
 
-    private fun switchNet() {
-        if (tor) { tor = false; prefs.edit().putBoolean("tor", false).apply(); applyNet(); wipe(); Toast.makeText(this, "Direct connection", Toast.LENGTH_SHORT).show(); return }
-        orbotUp { up ->
-            if (up) {
-                tor = true; prefs.edit().putBoolean("tor", true).apply(); applyNet(); wipe()
-                Toast.makeText(this, "Connected through Tor (Orbot)", Toast.LENGTH_SHORT).show()
-            } else orbotSheet()
+    // ---- Secure tunnel gate: pages only load through a VPN or Tor. Direct needs typed confirmation, per session. ----
+    private var bypass = false
+    private var locked = false
+    private var orbotOk = false
+    private var vpnOn = false
+    private var gateSheet: Sheet? = null
+    private lateinit var status: TextView
+    private val cm by lazy { getSystemService(android.net.ConnectivityManager::class.java) }
+    private val netCb = object : android.net.ConnectivityManager.NetworkCallback() {
+        override fun onCapabilitiesChanged(n: android.net.Network, c: android.net.NetworkCapabilities) {
+            runOnUiThread { vpnOn = c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN); recheck() }
+        }
+        override fun onLost(n: android.net.Network) { runOnUiThread { vpnOn = readVpn(); recheck() } }
+    }
+    private val poll = object : Runnable {
+        override fun run() { if (tor) orbotUp { orbotOk = it; recheck() }; idle.postDelayed(this, 3000) }
+    }
+    private fun readVpn() = cm.activeNetwork?.let { cm.getNetworkCapabilities(it)?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN) } == true
+    private fun secure() = bypass || (if (tor) orbotOk else vpnOn)
+
+    private fun recheck() {
+        val ok = secure()
+        status.text = when {
+            bypass -> "UNPROTECTED (direct, confirmed by you)"
+            ok && tor -> "Protected: Tor via Orbot"
+            ok -> "Protected: VPN active"
+            tor -> "Not protected: Orbot is not running. Nothing loads."
+            else -> "Not protected: no VPN is on. Nothing loads."
+        }
+        status.setTextColor(if (ok && !bypass) Ui.ACCENT else Color.parseColor("#FFB4AB"))
+        shield.setColorFilter(if (bypass) Color.parseColor("#FFB4AB") else if (ok) Ui.ACCENT else Color.GRAY)
+        if (!ok && !locked) {
+            // The tunnel dropped or was never there: stop everything now, before anything leaks.
+            locked = true
+            player.close(); session.loadUri("about:blank"); landing.visibility = View.VISIBLE
+            protectSheet()
+        } else if (ok && locked) {
+            locked = false; gateSheet?.dismiss(); flush()
         }
     }
 
-    private fun orbotSheet() {
-        val installed = runCatching { packageManager.getPackageInfo("org.torproject.android", 0); true }.getOrDefault(false)
-        val s = Sheet(this, "Orbot isn't running", if (installed) "Start Orbot and connect it, come back, then tap the shield again."
-            else "Orbot (free, open source, from the Guardian Project) provides the Tor connection. Install it, start it, then tap the shield again.")
-        if (installed) s.button("Open Orbot") {
+    private fun appOrGet(pkg: String, url: String) {
+        val launch = packageManager.getLaunchIntentForPackage(pkg)
+        if (launch != null) startActivity(launch) else load(url, true)
+    }
+
+    private fun protectSheet() {
+        if (gateSheet?.showing == true) return
+        val s = Sheet(this, if (secure()) "Connection" else "Not protected",
+            "Wisp only browses through a secure tunnel: a VPN app, or Tor through Orbot. Right now: ${status.text}\n\nMode: ${if (tor) "Tor via Orbot" else "Phone VPN"}")
+        s.button("Mode: ${if (tor) "switch to Phone VPN" else "switch to Tor (Orbot)"}") {
+            tor = !tor; prefs.edit().putBoolean("tor", tor).apply(); applyNet(); wipe(); orbotUp { orbotOk = it; recheck() }; recheck()
+        }
+        s.button("Proton VPN (free, open source)") { appOrGet("ch.protonvpn.android", "https://protonvpn.com/download-android") }
+        s.button("RiseupVPN (free, open source)") { appOrGet("se.leap.riseupvpn", "https://riseup.net/vpn") }
+        s.button("Calyx VPN (free, open source)") { appOrGet("org.calyxinstitute.vpn", "https://calyxinstitute.org/projects/calyx-vpn") }
+        s.button("Orbot (Tor, free, open source)") {
             sendBroadcast(Intent("org.torproject.android.intent.action.START").setPackage("org.torproject.android")
                 .putExtra("org.torproject.android.intent.extra.PACKAGE_NAME", packageName))
-            packageManager.getLaunchIntentForPackage("org.torproject.android")?.let { startActivity(it) }
-        } else s.button("Get Orbot") { load("https://guardianproject.info/apps/org.torproject.android/") }
-        s.button("Use a VPN app instead") { startActivity(Intent(android.provider.Settings.ACTION_VPN_SETTINGS)) }.button("Cancel").show()
+            appOrGet("org.torproject.android", "https://guardianproject.info/apps/org.torproject.android/")
+        }
+        s.button("Phone VPN settings") { startActivity(Intent(android.provider.Settings.ACTION_VPN_SETTINGS)) }
+        if (bypass) s.button("Turn unprotected mode off") { bypass = false; wipe(); recheck() }
+        else s.button("Browse without protection...") { bypassSheet() }
+        s.button("Close")
+        gateSheet = s.show()
+    }
+
+    /** The only way to browse directly: type the exact words. Lasts until the app is left or wiped by inactivity. */
+    private fun bypassSheet() {
+        val b = Sheet(this, "Browse without protection?",
+            "Your network, your internet provider and the sites you visit will see your real address and connection. " +
+                "Type NO PROTECTION to continue.")
+        val field = b.input("NO PROTECTION")
+        b.button("Continue") {
+            if (field.text.toString().trim().equals("NO PROTECTION", ignoreCase = true)) { bypass = true; recheck() }
+            else Toast.makeText(this, "Not confirmed. Staying protected.", Toast.LENGTH_SHORT).show()
+        }.button("Cancel").show()
     }
 
     private fun siteOf(url: String): String {
@@ -403,9 +468,8 @@ class MainActivity : ComponentActivity() {
         val secure = prefs.getBoolean("secure", true)
         val desktop = session.settings.userAgentMode == GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
         val script = session.settings.allowJavascript
-        Sheet(this, "Wisp ${BuildConfig.VERSION_NAME}", "Connection: ${if (tor) "Tor via Orbot" else "Direct"}\nuBlock Origin: $blocker\nMedia: Wisp player\nDNS: encrypted (DoH), HTTPS only\nCookies: blocked\nDownloads: off\nHistory: none")
-            .button("Connection: ${if (tor) "Tor (Orbot)" else "Direct"}") { switchNet() }
-            .button("Phone VPN settings") { startActivity(Intent(android.provider.Settings.ACTION_VPN_SETTINGS)) }
+        Sheet(this, "Wisp ${BuildConfig.VERSION_NAME}", "${status.text}\nuBlock Origin: $blocker\nMedia: Wisp player\nDNS: encrypted (DoH), HTTPS only\nCookies: blocked\nDownloads: off\nHistory: none")
+            .button("Connection and VPN") { protectSheet() }
             .button("Clear everything now") { wipe() }
             .button("Desktop site: ${if (desktop) "On" else "Off"}") {
                 session.settings.userAgentMode = if (desktop) GeckoSessionSettings.USER_AGENT_MODE_MOBILE else GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
@@ -434,7 +498,7 @@ class MainActivity : ComponentActivity() {
     // Leaving the app wipes it, so nothing is left in the background.
     override fun onStop() {
         if (!isChangingConfigurations) {
-            idle.removeCallbacks(idleWipe)
+            bypass = false; idle.removeCallbacks(idleWipe)
             session.setActive(false); wipe()
             // Nothing keeps running once you leave: the app closes itself.
             finishAndRemoveTask()
@@ -442,5 +506,5 @@ class MainActivity : ComponentActivity() {
         super.onStop()
     }
 
-    override fun onDestroy() { idle.removeCallbacks(idleWipe); player.close(); session.close(); super.onDestroy() }
+    override fun onDestroy() { runCatching { cm.unregisterNetworkCallback(netCb) }; idle.removeCallbacks(poll); idle.removeCallbacks(idleWipe); player.close(); session.close(); super.onDestroy() }
 }

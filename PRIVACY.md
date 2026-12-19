@@ -23,3 +23,7 @@ Wisp looks up site names with DNS over HTTPS (Cloudflare) with no fallback to pl
 
 ## Tor (Orbot)
 When the shield is on, Wisp sends pages, media and update checks through the Orbot app's local Tor proxy (127.0.0.1:9050). Orbot is a separate app from the Guardian Project that you install and start yourself. If Orbot is not running, connections fail instead of going direct. Tor hides your IP address from sites and your destination from your network, but it is slow and is not a guarantee of anonymity.
+
+
+## Secure tunnel gate
+Wisp checks that the phone has an active VPN, or that Orbot's Tor proxy is running (Tor mode). Without one, nothing loads. Wisp can see that a VPN is on but cannot see which service it is or how good it is, so choose a trusted one (Proton VPN, RiseupVPN, Calyx VPN and Orbot are free and open source). Typing NO PROTECTION allows direct browsing until you leave the app or it wipes after 5 minutes of inactivity. The update check only runs while protected.

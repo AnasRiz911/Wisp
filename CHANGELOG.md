@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 (2026-12-19)
+- Secure tunnel only. Wisp now loads pages only while a VPN app is on or Tor (Orbot) is running. If the tunnel drops, everything stops at once and the page is cleared.
+- One-tap shield: pick Phone VPN or Tor, and open Proton VPN, RiseupVPN, Calyx VPN or Orbot (all free and open source) or get them if missing.
+- Direct browsing is never on by default. It needs you to type NO PROTECTION each time, and ends when you leave the app or after 5 minutes of inactivity.
+
 ## 1.3.0 (2026-12-19)
 - One-tap shield button: switch between a direct connection and Tor through Orbot. Pages, media and update checks all go through Tor when it is on, and fail instead of leaking if Orbot stops. Shortcut to your phone's VPN settings in the menu.
 
