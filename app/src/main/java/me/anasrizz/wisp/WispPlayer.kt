@@ -60,11 +60,15 @@ class WispPlayer(private val act: MainActivity) {
     private fun cache(): SimpleCache = cache ?: SimpleCache(File(act.cacheDir, "media"),
         LeastRecentlyUsedCacheEvictor(256L * 1024 * 1024), StandaloneDatabaseProvider(act)).also { cache = it }
 
-    fun openDirect(src: String, page: String, name: String, isAudio: Boolean, startSec: Double, speed: Float) {
+    var onFail: (() -> Unit)? = null
+    private var sniffed = false
+
+    fun openDirect(src: String, page: String, name: String, isAudio: Boolean, startSec: Double, speed: Float, hint: String = "", fromPage: Boolean = false) {
+        sniffed = fromPage
         release()
         error = null; mirror = false; audio = isAudio; title = name.ifBlank { src.substringAfterLast('/').substringBefore('?') }
         val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true).setConnectTimeoutMs(15000).setReadTimeoutMs(20000)
-            .setDefaultRequestProperties(mapOf("Referer" to page))
+            .setDefaultRequestProperties(mapOf("Referer" to page, "Origin" to android.net.Uri.parse(page).let { u -> "${u.scheme}://${u.authority}" }))
         val data = CacheDataSource.Factory().setCache(cache()).setUpstreamDataSourceFactory(http)
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
         // Reads far ahead so playback survives a slow patch, and starts quickly.
@@ -74,11 +78,14 @@ class WispPlayer(private val act: MainActivity) {
                 .setContentType(if (isAudio) C.AUDIO_CONTENT_TYPE_MUSIC else C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .setHandleAudioBecomingNoisy(true).build()
         p.addListener(object : Player.Listener {
-            override fun onPlayerError(e: PlaybackException) { error = "This media can't be played (${e.errorCodeName})" }
+            override fun onPlayerError(e: PlaybackException) { if (sniffed) { sniffed = false; onFail?.invoke() } else error = "This media can't be played (${e.errorCodeName})" }
             override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED && !loop) playing = false }
             override fun onVideoSizeChanged(v: VideoSize) { if (v.width > 0 && v.height > 0 && audio) audio = false }
         })
-        p.setMediaItem(MediaItem.fromUri(src), (startSec * 1000).toLong().coerceAtLeast(0))
+        val item = MediaItem.Builder().setUri(src).apply {
+            when (hint) { "hls" -> setMimeType(MimeTypes.APPLICATION_M3U8); "dash" -> setMimeType(MimeTypes.APPLICATION_MPD) }
+        }.build()
+        p.setMediaItem(item, (startSec * 1000).toLong().coerceAtLeast(0))
         rate = speed.coerceIn(0.25f, 3f); p.setPlaybackSpeed(rate)
         p.prepare(); p.playWhenReady = true
         player = p; open = true; muted = false; loop = false

@@ -15,7 +15,7 @@
     send(Object.assign({ t: "state", pos: v.currentTime, dur: isFinite(v.duration) ? v.duration : 0, paused: v.paused, ended: v.ended,
       rate: v.playbackRate, muted: v.muted, vol: v.volume, loop: v.loop, wait: v.readyState < 3 && !v.paused }, extra || {}));
   }
-  let saved = null, st = null;
+  let saved = null, st = null, lastV = null, coverTimer = null;
   function cover(v, on) {
     if (on && !saved) {
       saved = { css: v.getAttribute("style"), ctl: v.controls };
@@ -31,8 +31,8 @@
   }
   function attach(v) {
     if (active && active !== v) cover(active, false);
-    active = v; cover(v, true); clearInterval(timer);
-    send({ t: "attach", kind: kind(v), title: document.title, page: location.href });
+    active = v; lastV = v; coverTimer = setTimeout(() => { if (active === v) cover(v, true); }, 350); clearInterval(timer);
+    send({ t: "attach", nosniff: !!v.__mirror, kind: kind(v), title: document.title, page: location.href, pos: isFinite(v.currentTime) && isFinite(v.duration) ? v.currentTime : 0, rate: v.playbackRate });
     timer = setInterval(() => { if (!active || !active.isConnected) { clearInterval(timer); cover(active, false); send({ t: "gone" }); active = null; return; } state(active); }, 500);
   }
   function take(v) {
@@ -51,6 +51,8 @@
   port.onMessage.addListener((m) => {
     const forget = () => { document.querySelectorAll("video,audio").forEach((x) => { if (x.__wisp) x.__wisp = false; }); };
     if (m.c === "closed") { document.querySelectorAll("video,audio").forEach((x) => { if (x.__wisp && isFinite(m.t)) { try { x.currentTime = m.t; } catch (e) {} } }); return; }
+    if (m.c === "take") { const v = active; clearTimeout(coverTimer); if (v) { clearInterval(timer); cover(v, false); v.__wisp = true; v.pause(); lastV = v; active = null; } return; }
+    if (m.c === "mirror") { const v = lastV; if (v) { v.__wisp = false; v.__mirror = true; v.play().catch(() => {}); attach(v); } return; }
     if (!active) return; const v = active;
     switch (m.c) {
       case "play": v.play(); break;

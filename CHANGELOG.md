@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.2 (2026-12-19)
+- Wisp now finds the real video link behind a page's player (HLS playlists, DASH manifests and whole video or audio files, including live streams) and plays it in its own player instead of the site's. If a found link will not play, the page's video is shown under Wisp's controls instead.
+
 ## 1.1.1 (2026-12-19)
 - Every video now plays inside Wisp's player with the full controls, including sites that stream through the page (the page's picture is shown full screen under Wisp's controls instead of a small bar).
 - Fit, speed, mute, loop, skip, seek, brightness and volume work for these videos too.

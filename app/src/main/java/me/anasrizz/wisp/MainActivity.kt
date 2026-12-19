@@ -76,6 +76,8 @@ class MainActivity : ComponentActivity() {
         val rt = runtime(this)
         player = WispPlayer(this)
         player.send = { m -> runCatching { port?.postMessage(m) } }
+        // If a found stream will not play, the page's own video is shown under Wisp's controls instead.
+        player.onFail = { player.close(); runCatching { port?.postMessage(JSONObject().put("c", "mirror")) } }
 
         bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100; progressTintList = android.content.res.ColorStateList.valueOf(Ui.ACCENT); visibility = View.GONE
@@ -258,7 +260,8 @@ class MainActivity : ComponentActivity() {
         val m = message as? JSONObject ?: return
         when (m.optString("t")) {
             "open" -> player.openDirect(m.optString("src"), m.optString("page"), m.optString("title"),
-                m.optString("kind") == "audio", m.optDouble("pos", 0.0), m.optDouble("rate", 1.0).toFloat())
+                m.optString("kind") == "audio", m.optDouble("pos", 0.0), m.optDouble("rate", 1.0).toFloat(),
+                m.optString("hint"), m.optBoolean("sniffed"))
             "attach" -> player.openMirror(m.optString("kind") == "audio", m.optString("title"))
             "state" -> player.onState(m)
             "gone" -> if (player.mirror) player.close()
