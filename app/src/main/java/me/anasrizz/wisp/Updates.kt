@@ -20,6 +20,9 @@ object Updates {
     /** Set by "Later"; cleared each time the app starts. */
     var postponed = false
 
+    /** True while Android's installer is open, so leaving the app does not close it. */
+    @Volatile var installing = false
+
     /** Returns the latest release if it is newer, null if current. Throws if offline. */
     fun newer(): Release? {
         val json = JSONObject(URL(API).openConnection().apply { connectTimeout = 10000; readTimeout = 10000 }
@@ -81,6 +84,7 @@ object Updates {
             if (bar == null) bar = offer.progress()
             Thread {
                 var shown = -1
+                installing = true
                 val result = runCatching {
                     install(activity.applicationContext, release) { done, total ->
                         val percent = if (total > 0) (done * 100 / total).toInt() else -1
@@ -97,6 +101,7 @@ object Updates {
                 }
                 activity.runOnUiThread {
                     busy.set(false)
+                    if (result.isFailure) installing = false
                     offer.message(if (result.isSuccess) "Downloaded. Tap Update now to open the installer again."
                         else "Download failed. Tap Update now to retry.")
                 }
@@ -166,6 +171,7 @@ class InstallReceiver : BroadcastReceiver() {
     @Suppress("DEPRECATION")
     override fun onReceive(context: Context, intent: Intent) {
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -1)
+        if (status != PackageInstaller.STATUS_PENDING_USER_ACTION) Updates.installing = false
         if (status != PackageInstaller.STATUS_PENDING_USER_ACTION) {
             if (status != PackageInstaller.STATUS_SUCCESS) android.widget.Toast.makeText(context,
                 if (status == PackageInstaller.STATUS_FAILURE_ABORTED) "Install cancelled. Tap Update now to continue."

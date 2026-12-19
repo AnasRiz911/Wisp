@@ -16,6 +16,8 @@ android {
         versionCode = major * 10000 + minor * 100 + patch
         versionName = "$major.$minor.$patch"
         ndk { abiFilters += abi }
+        // Test builds only: lets the emulator take screenshots and shortens the inactivity wipe.
+        buildConfigField("boolean", "SHOTS", "${findProperty("shots") == "true"}")
     }
     signingConfigs { create("release") {
         storeFile = rootProject.file("release.jks")
@@ -37,4 +39,8 @@ dependencies {
     // Pinned so that update patches stay small. Upgrade on purpose.
     implementation("org.mozilla.geckoview:geckoview-$abi:140.0.20250707120347")
     implementation("androidx.activity:activity-ktx:1.9.3")
+    implementation("androidx.media3:media3-exoplayer:1.4.1")
+    implementation("androidx.media3:media3-exoplayer-hls:1.4.1")
+    implementation("androidx.media3:media3-datasource:1.4.1")
+    implementation("androidx.media3:media3-database:1.4.1")
 }
