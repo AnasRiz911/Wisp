@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.2 (2026-12-19)
+- No media cache on disk: video and music buffer in memory only and are gone when the player closes. All temporary folders are still emptied on start, on leaving and on every wipe.
+
 ## 1.4.1 (2026-12-19)
 - Security: WebRTC can no longer send traffic outside the proxy (stops a real-IP leak in Tor mode). The uBlock Origin download is now checked against a pinned SHA-256 at build time.
 

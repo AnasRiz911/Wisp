@@ -14,7 +14,7 @@ Contact: anasrizz@proton.me
 
 
 ## Media and inactivity
-Media plays in Wisp's own player. Its read-ahead cache lives in the app cache and is deleted whenever the app is left, wiped, or after 5 minutes of inactivity (this cannot be turned off). Nothing plays in the background and no media notification or service exists. Pages that try to open another site on their own ask you first.
+Media plays in Wisp's own player. Its read-ahead buffer lives in memory only; nothing is cached on disk. Everything is cleared whenever the app is left, wiped, or after 5 minutes of inactivity (this cannot be turned off). Nothing plays in the background and no media notification or service exists. Pages that try to open another site on their own ask you first.
 
 
 ## Encrypted connections
@@ -27,3 +27,7 @@ When the shield is on, Wisp sends pages, media and update checks through the Orb
 
 ## Secure tunnel gate
 Wisp checks that the phone has an active VPN, or that Orbot's Tor proxy is running (Tor mode). Without one, nothing loads. Wisp can see that a VPN is on but cannot see which service it is or how good it is, so choose a trusted one (Proton VPN, RiseupVPN, Calyx VPN and Orbot are free and open source). Typing NO PROTECTION allows direct browsing until you leave the app or it wipes after 5 minutes of inactivity. The update check only runs while protected.
+
+
+## Disk
+Wisp browses in a private tab, so pages, cookies and site data are never written to disk, and Wisp turns off its own media cache. Temporary folders are emptied on start, on leaving and on every wipe; the only file kept is a downloaded update, until it is installed. The browser engine keeps a small profile folder for its own settings and uBlock Origin; it holds no browsing data. Wisp does not add its own encryption on top: Android encrypts app storage on a locked phone (file-based encryption), so keep a screen lock on.

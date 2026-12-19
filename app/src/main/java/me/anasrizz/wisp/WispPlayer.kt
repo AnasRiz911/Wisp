@@ -4,20 +4,16 @@ import android.os.Handler
 import android.os.Looper
 import androidx.compose.runtime.*
 import androidx.media3.common.*
-import androidx.media3.database.StandaloneDatabaseProvider
+import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
-import androidx.media3.datasource.cache.CacheDataSource
-import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
-import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import org.json.JSONObject
-import java.io.File
 
 /**
- * Wisp's own media player. Direct video and audio files and streams play here in ExoPlayer with a
- * read-ahead cache. Media that a page builds in memory stays in the page and is controlled from here.
+ * Wisp's own media player. Direct video and audio files and streams play here in ExoPlayer with an
+ * in-memory read-ahead buffer (nothing is cached on disk). Media that a page builds in memory stays in the page and is controlled from here.
  * Nothing plays in the background: [close] is called whenever the app is left.
  */
 class WispPlayer(private val act: MainActivity) {
@@ -41,7 +37,6 @@ class WispPlayer(private val act: MainActivity) {
     var send: ((JSONObject) -> Unit)? = null
 
     private val handler = Handler(Looper.getMainLooper())
-    private var cache: SimpleCache? = null
     private val tick = object : Runnable {
         override fun run() {
             player?.let {
@@ -57,22 +52,16 @@ class WispPlayer(private val act: MainActivity) {
 
     private fun cmd(c: String, build: JSONObject.() -> Unit = {}) { send?.invoke(JSONObject().put("c", c).apply(build)) }
 
-    private fun cache(): SimpleCache = cache ?: SimpleCache(File(act.cacheDir, "media"),
-        LeastRecentlyUsedCacheEvictor(256L * 1024 * 1024), StandaloneDatabaseProvider(act)).also { cache = it }
-
-    var onFail: (() -> Unit)? = null
-    private var sniffed = false
-
     fun openDirect(src: String, page: String, name: String, isAudio: Boolean, startSec: Double, speed: Float, hint: String = "", fromPage: Boolean = false) {
         sniffed = fromPage
         release()
         error = null; mirror = false; audio = isAudio; title = name.ifBlank { src.substringAfterLast('/').substringBefore('?') }
         val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true).setConnectTimeoutMs(15000).setReadTimeoutMs(20000)
             .setDefaultRequestProperties(mapOf("Referer" to page, "Origin" to android.net.Uri.parse(page).let { u -> "${u.scheme}://${u.authority}" }))
-        val data = CacheDataSource.Factory().setCache(cache()).setUpstreamDataSourceFactory(http)
-            .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
-        // Reads far ahead so playback survives a slow patch, and starts quickly.
-        val load = DefaultLoadControl.Builder().setBufferDurationsMs(30_000, 150_000, 1_500, 4_000).build()
+        // No disk cache at all: the read-ahead buffer lives in memory only and disappears with the player.
+        val data = DefaultDataSource.Factory(act, http)
+        val load = DefaultLoadControl.Builder().setBufferDurationsMs(30_000, 120_000, 1_500, 4_000)
+            .setTargetBufferBytes(64 * 1024 * 1024).setPrioritizeTimeOverSizeThresholds(false).build()
         val p = ExoPlayer.Builder(act).setMediaSourceFactory(DefaultMediaSourceFactory(data)).setLoadControl(load)
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
                 .setContentType(if (isAudio) C.AUDIO_CONTENT_TYPE_MUSIC else C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
@@ -130,12 +119,11 @@ class WispPlayer(private val act: MainActivity) {
         player = null; playing = false; buffering = false
     }
 
-    /** Stops everything and closes the cache so the caller can delete it. */
+    /** Stops everything and frees the memory buffer. */
     fun close() {
         if (mirror) { cmd("pause"); cmd("detach") }
         else if (open) send?.invoke(JSONObject().put("c", "closed").put("t", pos / 1000.0))
         release()
-        runCatching { cache?.release() }; cache = null
         open = false; mirror = false; error = null
     }
 }

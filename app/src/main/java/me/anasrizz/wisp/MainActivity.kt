@@ -312,7 +312,7 @@ class MainActivity : ComponentActivity() {
             StorageController.ClearFlags.COOKIES or StorageController.ClearFlags.NETWORK_CACHE or
                 StorageController.ClearFlags.IMAGE_CACHE or StorageController.ClearFlags.AUTH_SESSIONS)
         // The downloaded update is kept so a cancelled install does not need a second download.
-        listOf(cacheDir, codeCacheDir, externalCacheDir).filterNotNull().forEach { dir ->
+        listOf(cacheDir, codeCacheDir, externalCacheDir, java.io.File(noBackupFilesDir, "media"), java.io.File(filesDir, "media")).filterNotNull().forEach { dir ->
             dir.listFiles()?.filterNot { it.name.startsWith("update-") }?.forEach { it.deleteRecursively() }
         }
     }
