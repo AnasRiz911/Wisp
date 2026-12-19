@@ -1,150 +1,150 @@
-12-19 06:14:29.570  1499  1499 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:30.288  1573  1573 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:30.391  1596  1596 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:31.102  1649  1649 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:31.437  1660  1660 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:31.684  1573  1640 I JapaneseMozcExtension: JapaneseMozcExtension.onCreateServiceInternal():72 onCreateServiceInternal()
-12-19 06:14:31.801  1573  1640 I AbstractOpenableExtension: AbstractOpenableExtension.maybeDestroyExistingKeyboardGroupManager():512 Destroy existing keyboard group manager in eco
-12-19 06:14:31.805  1573  1640 I AbstractOpenableExtension: AbstractOpenableExtension.createKeyboardGroupManagerListenableFuture():124 Create keyboard group manager listenable future in eco
-12-19 06:14:32.074  1765  1765 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:32.083   525   553 I ActivityManager: Start proc 1857:com.google.android.youtube/u0a139 for service {com.google.android.youtube/com.google.android.apps.youtube.app.extensions.mediabrowser.impl.MainAppMediaBrowserService}
-12-19 06:14:32.316  1852  1852 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:32.332  1800  1800 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:32.563  1857  1857 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:36.872  2516  2516 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:37.430   340   377 I netd    : interfaceSetIPv6PrivacyExtensions(wlan0, true) <0.02ms>
-12-19 06:14:38.738  2648  2648 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:38.907  2707  2707 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:39.327  1800  2369 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:39.570  2640  2640 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:41.758  2930  2930 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:43.200  3147  3147 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:43.832  1857  3242 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:43.873  3228  3228 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:45.607  2648  3326 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:47.723  3604  3604 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:48.566  1094  1159 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.google.android.dialer/com.google.android.dialer.extensions.GoogleDialtactsActivity}
-12-19 06:14:49.046  3734  3734 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:50.475  1094  1159 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.google.android.dialer/com.google.android.dialer.extensions.GoogleDialtactsActivity}
-12-19 06:14:51.257  3822  3822 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:52.248  3884  3884 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:56.554  4134  4134 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:14:57.958  3981  4061 I GeckoConsole: 1797660897957	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.2: Value "menus" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequest
-12-19 06:14:57.959  3981  4061 I GeckoConsole: 1797660897959	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.4: Value "publicSuffix" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "web
-12-19 06:14:57.960  3981  4061 I GeckoConsole: 1797660897960	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing commands: An unexpected property was found in the WebExtension manifest.
-12-19 06:14:58.916  3981  4061 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnInstalling
-12-19 06:14:59.009  3981  4061 I GeckoConsole: 1797660899009	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.2: Value "menus" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequest
-12-19 06:14:59.009  3981  4061 I GeckoConsole: 1797660899009	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.4: Value "publicSuffix" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "web
-12-19 06:14:59.010  3981  4061 I GeckoConsole: 1797660899010	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing commands: An unexpected property was found in the WebExtension manifest.
-12-19 06:14:59.141  3981  4061 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnOptionalPermissionsChanged
-12-19 06:14:59.149  3981  4061 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnOptionalPermissionsChanged
-12-19 06:14:59.723  3981  4061 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnInstalled
-12-19 06:14:59.725  3981  4061 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnReady
-12-19 06:14:59.803  3981  4061 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnDisabling
-12-19 06:14:59.805  3981  4061 E GeckoConsole: [JavaScript Error: "WebExtension context not found!" {file: "resource://gre/modules/ExtensionParent.sys.mjs" line: 1365}]
-12-19 06:14:59.805  3981  4061 E GeckoConsole: getContextById@resource://gre/modules/ExtensionParent.sys.mjs:1365:13
-12-19 06:14:59.805  3981  4061 E GeckoConsole: recvAddListener@resource://gre/modules/ExtensionParent.sys.mjs:1263:24
-12-19 06:14:59.805  3981  4061 E GeckoConsole: [JavaScript Error: "WebExtension context not found!" {file: "resource://gre/modules/ExtensionParent.sys.mjs" line: 1365}]
-12-19 06:14:59.805  3981  4061 E GeckoConsole: getContextById@resource://gre/modules/ExtensionParent.sys.mjs:1365:13
-12-19 06:14:59.805  3981  4061 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1184:24
-12-19 06:14:59.805  3981  4061 E GeckoConsole: [JavaScript Error: "WebExtension context not found!" {file: "resource://gre/modules/ExtensionParent.sys.mjs" line: 1365}]
-12-19 06:14:59.805  3981  4061 E GeckoConsole: getContextById@resource://gre/modules/ExtensionParent.sys.mjs:1365:13
-12-19 06:14:59.805  3981  4061 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1184:24
-12-19 06:14:59.805  3981  4061 E GeckoConsole: [JavaScript Error: "WebExtension context not found!" {file: "resource://gre/modules/ExtensionParent.sys.mjs" line: 1365}]
-12-19 06:14:59.805  3981  4061 E GeckoConsole: getContextById@resource://gre/modules/ExtensionParent.sys.mjs:1365:13
-12-19 06:14:59.805  3981  4061 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1184:24
-12-19 06:14:59.805  3981  4061 E GeckoConsole: [JavaScript Error: "WebExtension context not found!" {file: "resource://gre/modules/ExtensionParent.sys.mjs" line: 1365}]
-12-19 06:14:59.805  3981  4061 E GeckoConsole: getContextById@resource://gre/modules/ExtensionParent.sys.mjs:1365:13
-12-19 06:14:59.805  3981  4061 E GeckoConsole: recvAddListener@resource://gre/modules/ExtensionParent.sys.mjs:1263:24
-12-19 06:14:59.805  3981  4061 E GeckoConsole: [JavaScript Error: "WebExtension context not found!" {file: "resource://gre/modules/ExtensionParent.sys.mjs" line: 1365}]
-12-19 06:14:59.805  3981  4061 E GeckoConsole: getContextById@resource://gre/modules/ExtensionParent.sys.mjs:1365:13
-12-19 06:14:59.805  3981  4061 E GeckoConsole: recvAddListener@resource://gre/modules/ExtensionParent.sys.mjs:1263:24
-12-19 06:14:59.805  3981  4061 E GeckoConsole: [JavaScript Error: "WebExtension context not found!" {file: "resource://gre/modules/ExtensionParent.sys.mjs" line: 1365}]
-12-19 06:14:59.805  3981  4061 E GeckoConsole: getContextById@resource://gre/modules/ExtensionParent.sys.mjs:1365:13
-12-19 06:14:59.805  3981  4061 E GeckoConsole: recvAddListener@resource://gre/modules/ExtensionParent.sys.mjs:1263:24
-12-19 06:14:59.805  3981  4061 E GeckoConsole: [JavaScript Error: "WebExtension context not found!" {file: "resource://gre/modules/ExtensionParent.sys.mjs" line: 1365}]
-12-19 06:14:59.805  3981  4061 E GeckoConsole: getContextById@resource://gre/modules/ExtensionParent.sys.mjs:1365:13
-12-19 06:14:59.805  3981  4061 E GeckoConsole: recvAddListener@resource://gre/modules/ExtensionParent.sys.mjs:1263:24
-12-19 06:14:59.805  3981  4061 E GeckoConsole: [JavaScript Error: "WebExtension context not found!" {file: "resource://gre/modules/ExtensionParent.sys.mjs" line: 1365}]
-12-19 06:14:59.805  3981  4061 E GeckoConsole: getContextById@resource://gre/modules/ExtensionParent.sys.mjs:1365:13
-12-19 06:14:59.805  3981  4061 E GeckoConsole: recvAddListener@resource://gre/modules/ExtensionParent.sys.mjs:1263:24
-12-19 06:14:59.829  3981  4061 E GeckoConsole: " {file: "moz-extension://27584a63-6535-441a-ac80-0e2b75d3afda/js/vapi-background.js" line: 136}]
-12-19 06:14:59.829  3981  4061 E GeckoConsole: get@moz-extension://27584a63-6535-441a-ac80-0e2b75d3afda/js/vapi-background.js:136:37
-12-19 06:14:59.843  3981  4061 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnDisabled
-12-19 06:14:59.844  3981  4061 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnEnabling
-12-19 06:14:59.875  3981  4061 I GeckoConsole: 1797660899875	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.2: Value "menus" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequest
-12-19 06:14:59.877  3981  4061 I GeckoConsole: 1797660899877	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.4: Value "publicSuffix" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["scripting"], or be one of ["webRequest", "webRequestAuthProvider", "web
-12-19 06:14:59.882  3981  4061 I GeckoConsole: 1797660899882	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing commands: An unexpected property was found in the WebExtension manifest.
-12-19 06:15:00.446  3981  4061 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnEnabled
-12-19 06:15:00.449  3981  4061 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnReady
-12-19 06:15:00.506  3981  4061 E GeckoConsole: lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
-12-19 06:15:00.506  3981  4061 E GeckoConsole: get@chrome://extensions/content/parent/ext-storage.js:388:24
-12-19 06:15:00.506  3981  4061 E GeckoConsole: recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1224:16
-12-19 06:15:00.506  3981  4061 E GeckoConsole: withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:667:14
-12-19 06:15:00.506  3981  4061 E GeckoConsole: recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:19
-12-19 06:15:00.506  3981  4061 E GeckoConsole: withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:677:26
-12-19 06:15:00.506  3981  4061 E GeckoConsole: recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1222:24
-12-19 06:15:00.506  3981  4061 E GeckoConsole: callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1173:14
-12-19 06:15:00.506  3981  4061 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1221:25
-12-19 06:15:00.520  3981  4061 E GeckoConsole: lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
-12-19 06:15:00.520  3981  4061 E GeckoConsole: get@chrome://extensions/content/parent/ext-storage.js:388:24
-12-19 06:15:00.520  3981  4061 E GeckoConsole: recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1224:16
-12-19 06:15:00.520  3981  4061 E GeckoConsole: withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:667:14
-12-19 06:15:00.520  3981  4061 E GeckoConsole: recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:19
-12-19 06:15:00.520  3981  4061 E GeckoConsole: withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:677:26
-12-19 06:15:00.520  3981  4061 E GeckoConsole: recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1222:24
-12-19 06:15:00.520  3981  4061 E GeckoConsole: callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1173:14
-12-19 06:15:00.520  3981  4061 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1221:25
-12-19 06:15:00.522  3981  4061 E GeckoConsole: lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
-12-19 06:15:00.522  3981  4061 E GeckoConsole: get@chrome://extensions/content/parent/ext-storage.js:388:24
-12-19 06:15:00.522  3981  4061 E GeckoConsole: recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1224:16
-12-19 06:15:00.522  3981  4061 E GeckoConsole: withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:667:14
-12-19 06:15:00.522  3981  4061 E GeckoConsole: recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:19
-12-19 06:15:00.522  3981  4061 E GeckoConsole: withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:677:26
-12-19 06:15:00.522  3981  4061 E GeckoConsole: recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1222:24
-12-19 06:15:00.522  3981  4061 E GeckoConsole: callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1173:14
-12-19 06:15:00.522  3981  4061 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1221:25
-12-19 06:15:00.535  3981  4061 E GeckoConsole: lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
-12-19 06:15:00.535  3981  4061 E GeckoConsole: get@chrome://extensions/content/parent/ext-storage.js:388:24
-12-19 06:15:00.535  3981  4061 E GeckoConsole: recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1224:16
-12-19 06:15:00.535  3981  4061 E GeckoConsole: withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:667:14
-12-19 06:15:00.535  3981  4061 E GeckoConsole: recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:19
-12-19 06:15:00.535  3981  4061 E GeckoConsole: withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:677:26
-12-19 06:15:00.535  3981  4061 E GeckoConsole: recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1222:24
-12-19 06:15:00.535  3981  4061 E GeckoConsole: callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1173:14
-12-19 06:15:00.535  3981  4061 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1221:25
-12-19 06:15:00.552  3981  4061 E GeckoConsole: lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
-12-19 06:15:00.552  3981  4061 E GeckoConsole: get@chrome://extensions/content/parent/ext-storage.js:388:24
-12-19 06:15:00.552  3981  4061 E GeckoConsole: recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1224:16
-12-19 06:15:00.552  3981  4061 E GeckoConsole: withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:667:14
-12-19 06:15:00.552  3981  4061 E GeckoConsole: recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:19
-12-19 06:15:00.552  3981  4061 E GeckoConsole: withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:677:26
-12-19 06:15:00.552  3981  4061 E GeckoConsole: recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1222:24
-12-19 06:15:00.552  3981  4061 E GeckoConsole: callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1173:14
-12-19 06:15:00.552  3981  4061 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1221:25
-12-19 06:15:00.611  3981  4061 E GeckoConsole: lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
-12-19 06:15:00.611  3981  4061 E GeckoConsole: get@chrome://extensions/content/parent/ext-storage.js:388:24
-12-19 06:15:00.611  3981  4061 E GeckoConsole: recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1224:16
-12-19 06:15:00.611  3981  4061 E GeckoConsole: withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:667:14
-12-19 06:15:00.611  3981  4061 E GeckoConsole: recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:19
-12-19 06:15:00.611  3981  4061 E GeckoConsole: withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:677:26
-12-19 06:15:00.611  3981  4061 E GeckoConsole: recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1222:24
-12-19 06:15:00.611  3981  4061 E GeckoConsole: callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1173:14
-12-19 06:15:00.611  3981  4061 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1221:25
-12-19 06:15:03.705  4484  4484 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:15:03.938  1573  1640 I EmojifyExtensionImpl: EmojifyExtensionImpl.onCreate():651 Creating Emojify extension crj@70e6ced.
-12-19 06:15:04.070  1573  1636 I AbstractOpenableExtension: AbstractOpenableExtension.maybeDestroyExistingKeyboardGroupManager():512 Destroy existing keyboard group manager in ebn
-12-19 06:15:04.070  1573  1636 I AbstractOpenableExtension: AbstractOpenableExtension.createKeyboardGroupManagerListenableFuture():124 Create keyboard group manager listenable future in ebn
-12-19 06:15:28.627  4840  4840 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:15:29.634  1852  2622 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:15:34.381  4944  4944 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:15:34.838  4992  4992 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:15:48.591  5353  5353 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-19 06:15:59.772  1573  1573 I EmojiExtensionHelper: EmojiExtensionHelper.flagsUpdated():144 Received flag change: enable_emoji_tall_view{type=Boolean, finalValue=true, DEFAULT=false, PHENOTYPE=true}.
-12-19 06:15:59.772  1573  1573 I AbstractOpenableExtension: AbstractOpenableExtension.maybeDestroyExistingKeyboardGroupManager():512 Destroy existing keyboard group manager in eco
-12-19 06:15:59.772  1573  1573 I AbstractOpenableExtension: AbstractOpenableExtension.createKeyboardGroupManagerListenableFuture():124 Create keyboard group manager listenable future in eco
-12-19 06:15:59.779  1573  1638 I AbstractOpenableExtension: AbstractOpenableExtension.maybeDestroyExistingKeyboardGroupManager():512 Destroy existing keyboard group manager in een
-12-19 06:15:59.779  1573  1638 I AbstractOpenableExtension: AbstractOpenableExtension.createKeyboardGroupManagerListenableFuture():124 Create keyboard group manager listenable future in een
-12-19 06:15:59.779  1573  1638 I AbstractOpenableExtension: AbstractOpenableExtension.maybeDestroyExistingKeyboardGroupManager():512 Destroy existing keyboard group manager in csi
-12-19 06:15:59.779  1573  1638 I AbstractOpenableExtension: AbstractOpenableExtension.createKeyboardGroupManagerListenableFuture():124 Create keyboard group manager listenable future in csi
-12-19 06:15:59.797  1573  1573 I AbstractOpenableExtension: AbstractOpenableExtension$3.onSuccess():525 KeyboardGroupManager destroyed in eco.
+12-19 06:19:42.485  1551  1637 I AbstractOpenableExtension: AbstractOpenableExtension.maybeDestroyExistingKeyboardGroupManager():512 Destroy existing keyboard group manager in eco
+12-19 06:19:42.485  1551  1637 I AbstractOpenableExtension: AbstractOpenableExtension.createKeyboardGroupManagerListenableFuture():124 Create keyboard group manager listenable future in eco
+12-19 06:19:42.718  1760  1760 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:19:42.791  1783  1783 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:19:42.875  1777  1777 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:19:43.153  1758  1758 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:19:43.862   335   371 I netd    : interfaceSetIPv6PrivacyExtensions(wlan0, true) <0.04ms>
+12-19 06:19:44.431  2101  2101 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:19:46.570  1760  2387 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:19:47.650  2408  2408 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:19:47.729  2489  2489 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:19:48.664  2725  2725 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:19:49.767  1783  2869 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:19:50.674  2966  2966 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:19:51.108  3090  3090 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:19:52.518  2408  3161 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:19:53.428  3216  3216 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:19:54.145  1093  1158 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.google.android.dialer/com.google.android.dialer.extensions.GoogleDialtactsActivity}
+12-19 06:19:55.595  3490  3490 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:19:56.009  1093  1158 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.google.android.dialer/com.google.android.dialer.extensions.GoogleDialtactsActivity}
+12-19 06:19:57.806  3659  3659 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:19:58.096  3756  3756 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:19:59.738  3840  3840 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:20:00.820  3650  3715 I GeckoConsole: 1797661200820	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.2: Value "menus" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"], or be one of ["scripting"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilter
+12-19 06:20:00.834  3650  3715 I GeckoConsole: 1797661200834	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.4: Value "publicSuffix" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"], or be one of ["scripting"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webReques
+12-19 06:20:00.834  3650  3715 I GeckoConsole: 1797661200834	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing commands: An unexpected property was found in the WebExtension manifest.
+12-19 06:20:00.849  3650  3715 I GeckoConsole: 1797661200849	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.2: Value "menus" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"], or be one of ["scripting"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilter
+12-19 06:20:00.850  3650  3715 I GeckoConsole: 1797661200850	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.4: Value "publicSuffix" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"], or be one of ["scripting"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webReques
+12-19 06:20:00.858  3650  3715 I GeckoConsole: 1797661200858	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing commands: An unexpected property was found in the WebExtension manifest.
+12-19 06:20:01.290  3650  3715 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnInstalling
+12-19 06:20:01.407  3650  3715 I GeckoConsole: 1797661201407	addons.xpi	WARN	Addon with ID uBlock0@raymondhill.net already installed, older version will be disabled
+12-19 06:20:01.421  3650  3715 I GeckoConsole: 1797661201421	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.2: Value "menus" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"], or be one of ["scripting"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilter
+12-19 06:20:01.422  3650  3715 I GeckoConsole: 1797661201422	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.4: Value "publicSuffix" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"], or be one of ["scripting"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webReques
+12-19 06:20:01.425  3650  3715 I GeckoConsole: 1797661201425	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing commands: An unexpected property was found in the WebExtension manifest.
+12-19 06:20:01.489  3650  3715 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnInstalling
+12-19 06:20:01.493  3650  3715 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnOptionalPermissionsChanged
+12-19 06:20:01.494  3650  3715 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnOptionalPermissionsChanged
+12-19 06:20:02.199  4090  4090 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:20:02.241  3650  3715 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnInstalled
+12-19 06:20:02.248  3650  3715 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnReady
+12-19 06:20:02.279  3650  3715 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnDisabling
+12-19 06:20:02.285  3650  3715 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnDisabled
+12-19 06:20:02.285  3650  3715 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnEnabling
+12-19 06:20:02.292  3650  3715 E GeckoConsole: " {file: "moz-extension://61a3350e-a33d-4669-a514-e896a577eef1/js/vapi-background.js" line: 136}]
+12-19 06:20:02.292  3650  3715 E GeckoConsole: get@moz-extension://61a3350e-a33d-4669-a514-e896a577eef1/js/vapi-background.js:136:37
+12-19 06:20:02.297  3650  3715 I GeckoConsole: 1797661202297	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.2: Value "menus" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"], or be one of ["scripting"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilter
+12-19 06:20:02.298  3650  3715 I GeckoConsole: 1797661202298	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.4: Value "publicSuffix" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"], or be one of ["scripting"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webReques
+12-19 06:20:02.299  3650  3715 I GeckoConsole: 1797661202299	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing commands: An unexpected property was found in the WebExtension manifest.
+12-19 06:20:02.330  3650  3715 I GeckoConsole: 1797661202330	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.2: Value "menus" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"], or be one of ["scripting"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilter
+12-19 06:20:02.336  3650  3715 I GeckoConsole: 1797661202336	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.4: Value "publicSuffix" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"], or be one of ["scripting"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webReques
+12-19 06:20:02.339  3650  3715 I GeckoConsole: 1797661202339	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing commands: An unexpected property was found in the WebExtension manifest.
+12-19 06:20:03.611  3650  3715 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnInstalled
+12-19 06:20:03.614  3650  3715 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnReady
+12-19 06:20:03.632  3650  3715 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnDisabling
+12-19 06:20:03.637  3650  3715 E GeckoConsole: [JavaScript Error: "WebExtension context not found!" {file: "resource://gre/modules/ExtensionParent.sys.mjs" line: 1365}]
+12-19 06:20:03.637  3650  3715 E GeckoConsole: getContextById@resource://gre/modules/ExtensionParent.sys.mjs:1365:13
+12-19 06:20:03.637  3650  3715 E GeckoConsole: promiseBackgroundViewLoaded@resource://gre/modules/ExtensionParent.sys.mjs:1914:29
+12-19 06:20:03.642  3650  3715 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnEnabled
+12-19 06:20:03.642  3650  3715 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnReady
+12-19 06:20:03.643  3650  3715 W GeckoConsole: [JavaScript Warning: "Loading failed for the module with source “moz-extension://61a3350e-a33d-4669-a514-e896a577eef1/lib/publicsuffixlist/publicsuffixlist.js”." {file: "moz-extension://61a3350e-a33d-4669-a514-e896a577eef1/background.html" line: 0}]
+12-19 06:20:03.660  3650  3715 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnDisabled
+12-19 06:20:03.663  3650  3715 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnEnabling
+12-19 06:20:03.689  3650  3715 I GeckoConsole: 1797661203689	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.2: Value "menus" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"], or be one of ["scripting"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilter
+12-19 06:20:03.689  3650  3715 I GeckoConsole: 1797661203689	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing permissions: Error processing permissions.4: Value "publicSuffix" must either: must either [must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webRequestFilterResponse", "webRequestFilterResponse.serviceWorkerScript"], or be one of ["scripting"]], must either [be one of ["mozillaAddons"], be one of ["geckoViewAddons", "nativeMessagingFromContent"], be one of ["activityLog"], be one of ["networkStatus"], or be one of ["telemetry"]], be one of ["alarms", "storage", "unlimitedStorage"], be one of ["declarativeNetRequestWithHostAccess"], be one of ["dns"], or be one of ["theme"]], must either [must either [be one of ["idle"], be one of ["activeTab"], be one of ["cookies"], be one of ["webRequest", "webRequestAuthProvider", "webRequestBlocking", "webReques
+12-19 06:20:03.689  3650  3715 I GeckoConsole: 1797661203689	addons.webextension.uBlock0@raymondhill.net	WARN	Loading extension 'uBlock0@raymondhill.net': Reading manifest: Warning processing commands: An unexpected property was found in the WebExtension manifest.
+12-19 06:20:03.978  3650  3715 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnEnabled
+12-19 06:20:03.979  3650  3715 W GeckoEventDispatcher: No listener for GeckoView:WebExtension:OnReady
+12-19 06:20:04.128  3650  3715 E GeckoConsole: lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+12-19 06:20:04.128  3650  3715 E GeckoConsole: get@chrome://extensions/content/parent/ext-storage.js:388:24
+12-19 06:20:04.128  3650  3715 E GeckoConsole: recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1224:16
+12-19 06:20:04.128  3650  3715 E GeckoConsole: withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:667:14
+12-19 06:20:04.128  3650  3715 E GeckoConsole: recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:19
+12-19 06:20:04.128  3650  3715 E GeckoConsole: withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:677:26
+12-19 06:20:04.128  3650  3715 E GeckoConsole: recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1222:24
+12-19 06:20:04.128  3650  3715 E GeckoConsole: callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1173:14
+12-19 06:20:04.128  3650  3715 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1221:25
+12-19 06:20:04.135  3650  3715 E GeckoConsole: lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+12-19 06:20:04.135  3650  3715 E GeckoConsole: get@chrome://extensions/content/parent/ext-storage.js:388:24
+12-19 06:20:04.135  3650  3715 E GeckoConsole: recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1224:16
+12-19 06:20:04.135  3650  3715 E GeckoConsole: withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:667:14
+12-19 06:20:04.135  3650  3715 E GeckoConsole: recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:19
+12-19 06:20:04.135  3650  3715 E GeckoConsole: withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:677:26
+12-19 06:20:04.135  3650  3715 E GeckoConsole: recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1222:24
+12-19 06:20:04.135  3650  3715 E GeckoConsole: callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1173:14
+12-19 06:20:04.135  3650  3715 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1221:25
+12-19 06:20:04.137  3650  3715 E GeckoConsole: lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+12-19 06:20:04.137  3650  3715 E GeckoConsole: get@chrome://extensions/content/parent/ext-storage.js:388:24
+12-19 06:20:04.137  3650  3715 E GeckoConsole: recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1224:16
+12-19 06:20:04.137  3650  3715 E GeckoConsole: withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:667:14
+12-19 06:20:04.137  3650  3715 E GeckoConsole: recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:19
+12-19 06:20:04.137  3650  3715 E GeckoConsole: withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:677:26
+12-19 06:20:04.137  3650  3715 E GeckoConsole: recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1222:24
+12-19 06:20:04.137  3650  3715 E GeckoConsole: callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1173:14
+12-19 06:20:04.137  3650  3715 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1221:25
+12-19 06:20:04.145  3650  3715 E GeckoConsole: lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+12-19 06:20:04.145  3650  3715 E GeckoConsole: get@chrome://extensions/content/parent/ext-storage.js:388:24
+12-19 06:20:04.145  3650  3715 E GeckoConsole: recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1224:16
+12-19 06:20:04.145  3650  3715 E GeckoConsole: withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:667:14
+12-19 06:20:04.145  3650  3715 E GeckoConsole: recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:19
+12-19 06:20:04.145  3650  3715 E GeckoConsole: withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:677:26
+12-19 06:20:04.145  3650  3715 E GeckoConsole: recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1222:24
+12-19 06:20:04.145  3650  3715 E GeckoConsole: callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1173:14
+12-19 06:20:04.145  3650  3715 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1221:25
+12-19 06:20:04.183  3650  3715 E GeckoConsole: lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+12-19 06:20:04.183  3650  3715 E GeckoConsole: get@chrome://extensions/content/parent/ext-storage.js:388:24
+12-19 06:20:04.183  3650  3715 E GeckoConsole: recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1224:16
+12-19 06:20:04.183  3650  3715 E GeckoConsole: withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:667:14
+12-19 06:20:04.183  3650  3715 E GeckoConsole: recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:19
+12-19 06:20:04.183  3650  3715 E GeckoConsole: withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:677:26
+12-19 06:20:04.183  3650  3715 E GeckoConsole: recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1222:24
+12-19 06:20:04.183  3650  3715 E GeckoConsole: callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1173:14
+12-19 06:20:04.183  3650  3715 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1221:25
+12-19 06:20:04.347  4253  4253 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:20:04.470  3650  3715 E GeckoConsole: lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+12-19 06:20:04.470  3650  3715 E GeckoConsole: get@chrome://extensions/content/parent/ext-storage.js:388:24
+12-19 06:20:04.470  3650  3715 E GeckoConsole: recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1224:16
+12-19 06:20:04.470  3650  3715 E GeckoConsole: withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:667:14
+12-19 06:20:04.470  3650  3715 E GeckoConsole: recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:19
+12-19 06:20:04.470  3650  3715 E GeckoConsole: withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:677:26
+12-19 06:20:04.470  3650  3715 E GeckoConsole: recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1222:24
+12-19 06:20:04.470  3650  3715 E GeckoConsole: callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1173:14
+12-19 06:20:04.470  3650  3715 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1221:25
+12-19 06:20:04.935  4279  4279 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:20:05.154  4274  4274 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:20:05.220  4296  4296 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:20:05.318  4339  4339 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:20:07.828  3840  3940 W IndexDataConverter: Skipping index for null-key item IndexData.Builder {title: Memory Tagging Extension (MTE) makes it easier to find memory safety issues in your app and make native code in it more secure.,package: com.android.settings}
+12-19 06:20:07.828  3840  3940 W IndexDataConverter: Skipping index for null-key item IndexData.Builder {title: Memory Tagging Extension,package: com.android.settings}
+12-19 06:20:08.391  4546  4546 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:20:11.513  1551  1637 I EmojifyExtensionImpl: EmojifyExtensionImpl.onCreate():651 Creating Emojify extension crj@2c5d87.
+12-19 06:20:11.717  1551  1626 I AbstractOpenableExtension: AbstractOpenableExtension.maybeDestroyExistingKeyboardGroupManager():512 Destroy existing keyboard group manager in ebn
+12-19 06:20:11.725  1551  1626 I AbstractOpenableExtension: AbstractOpenableExtension.createKeyboardGroupManagerListenableFuture():124 Create keyboard group manager listenable future in ebn
+12-19 06:20:20.939  4274  4922 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:20:26.254  4274  4274 W BugleRcsEngine: [2] bpxk.i: Unable to send RCS extension log
+12-19 06:20:27.539  4984  4984 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:20:30.039  4984  5079 W BugleRcsEngine: [66] bpxk.i: Unable to send RCS extension log
+12-19 06:20:30.155  4984  5050 W BugleRcsEngine: [53] bpxk.i: Unable to send RCS extension log
+12-19 06:20:30.336  1777  2243 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:20:34.795  1551  1551 I EmojiExtensionHelper: EmojiExtensionHelper.flagsUpdated():144 Received flag change: enable_emoji_tall_view{type=Boolean, finalValue=true, DEFAULT=false, PHENOTYPE=true}.
+12-19 06:20:34.795  1551  1551 I AbstractOpenableExtension: AbstractOpenableExtension.maybeDestroyExistingKeyboardGroupManager():512 Destroy existing keyboard group manager in eco
+12-19 06:20:34.795  1551  1551 I AbstractOpenableExtension: AbstractOpenableExtension.createKeyboardGroupManagerListenableFuture():124 Create keyboard group manager listenable future in eco
+12-19 06:20:34.839  1551  1637 I AbstractOpenableExtension: AbstractOpenableExtension.maybeDestroyExistingKeyboardGroupManager():512 Destroy existing keyboard group manager in een
+12-19 06:20:34.839  1551  1637 I AbstractOpenableExtension: AbstractOpenableExtension.createKeyboardGroupManagerListenableFuture():124 Create keyboard group manager listenable future in een
+12-19 06:20:34.856  1551  1634 I AbstractOpenableExtension: AbstractOpenableExtension.maybeDestroyExistingKeyboardGroupManager():512 Destroy existing keyboard group manager in csi
+12-19 06:20:34.856  1551  1634 I AbstractOpenableExtension: AbstractOpenableExtension.createKeyboardGroupManagerListenableFuture():124 Create keyboard group manager listenable future in csi
+12-19 06:20:34.862  1551  1551 I AbstractOpenableExtension: AbstractOpenableExtension$3.onSuccess():525 KeyboardGroupManager destroyed in eco.
+12-19 06:20:37.001  5211  5211 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:20:51.602  5453  5453 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:20:52.166  5572  5572 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-19 06:20:53.320  5691  5691 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
