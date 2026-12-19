@@ -38,6 +38,11 @@ class MainActivity : ComponentActivity() {
                     .cookieBehaviorPrivateMode(ContentBlocking.CookieBehavior.ACCEPT_NONE)
                     .build())
                 .globalPrivacyControlEnabled(true)
+                // Website names are looked up over an encrypted connection (DNS over HTTPS) and never in plain text,
+                // and pages only load over HTTPS, so the network sees an encrypted stream, not what you ask for.
+                .trustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_ONLY)
+                .trustedRecursiveResolverUri("https://mozilla.cloudflare-dns.com/dns-query")
+                .allowInsecureConnections(GeckoRuntimeSettings.HTTPS_ONLY)
                 .remoteDebuggingEnabled(false)
                 .aboutConfigEnabled(false)
                 .build()).also { instance = it }
@@ -337,7 +342,7 @@ class MainActivity : ComponentActivity() {
         val secure = prefs.getBoolean("secure", true)
         val desktop = session.settings.userAgentMode == GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
         val script = session.settings.allowJavascript
-        Sheet(this, "Wisp ${BuildConfig.VERSION_NAME}", "uBlock Origin: $blocker\nMedia: Wisp player\nCookies: blocked\nDownloads: off\nHistory: none")
+        Sheet(this, "Wisp ${BuildConfig.VERSION_NAME}", "uBlock Origin: $blocker\nMedia: Wisp player\nDNS: encrypted (DoH), HTTPS only\nCookies: blocked\nDownloads: off\nHistory: none")
             .button("Clear everything now") { wipe() }
             .button("Desktop site: ${if (desktop) "On" else "Off"}") {
                 session.settings.userAgentMode = if (desktop) GeckoSessionSettings.USER_AGENT_MODE_MOBILE else GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
@@ -354,7 +359,7 @@ class MainActivity : ComponentActivity() {
                 Sheet(this, "About Wisp", "Wisp keeps nothing: no cookies, no history, no downloads, no accounts, no analytics. " +
                     "Everything is erased when you leave the app and when it starts.\n\n" +
                     "The only thing it contacts besides the sites you visit is GitHub, to look for updates " +
-                    "(you can turn that off). Sites still see your IP address, so this is not a VPN.\n\n" +
+                    "(you can turn that off). Website names are looked up over encrypted DNS and pages load over HTTPS only, so your network cannot read what you visit or search, only which servers you connect to. Sites still see your IP address, so this is not a VPN: use a VPN as well if you need to hide it.\n\n" +
                     "Includes uBlock Origin by Raymond Hill (GPLv3) and Mozilla GeckoView (MPL 2.0).\n\n" +
                     "Developer: Anas Rizwan, anasrizz@proton.me").button("OK").show()
             }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.0 (2026-12-19)
+- Encrypted DNS (DNS over HTTPS, no plain-DNS fallback) and HTTPS-only browsing, so the network cannot read the sites you look up. Wisp is not a VPN: sites still see your IP address.
+
 ## 1.1.2 (2026-12-19)
 - Wisp now finds the real video link behind a page's player (HLS playlists, DASH manifests and whole video or audio files, including live streams) and plays it in its own player instead of the site's. If a found link will not play, the page's video is shown under Wisp's controls instead.
 

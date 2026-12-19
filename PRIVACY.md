@@ -15,3 +15,7 @@ Contact: anasrizz@proton.me
 
 ## Media and inactivity
 Media plays in Wisp's own player. Its read-ahead cache lives in the app cache and is deleted whenever the app is left, wiped, or after 5 minutes of inactivity (this cannot be turned off). Nothing plays in the background and no media notification or service exists. Pages that try to open another site on their own ask you first.
+
+
+## Encrypted connections
+Wisp looks up site names with DNS over HTTPS (Cloudflare) with no fallback to plain DNS, and only loads HTTPS pages. A network administrator or ISP can no longer read the pages, searches or DNS lookups, but still sees the servers' IP addresses and connection times. Cloudflare sees the site names you look up. Wisp is not a VPN or Tor: sites you visit still see your IP address.
