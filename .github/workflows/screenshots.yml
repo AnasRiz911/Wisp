@@ -34,17 +34,18 @@ jobs:
             mkdir -p test docs/images
             adb install -g app/build/outputs/apk/release/app-release.apk || echo 'install failed' >> test/errors.txt
             adb shell am start -W -n me.anasrizz.wisp/.MainActivity || echo 'start failed' >> test/errors.txt
-            sleep 25
-            adb exec-out screencap -p > docs/images/home.png
-            adb shell am start -W -a android.intent.action.VIEW -d https://example.com me.anasrizz.wisp || echo 'view failed' >> test/errors.txt
-            sleep 25
-            adb exec-out screencap -p > docs/images/page.png
-            bash .github/menu-test.sh || echo 'menu failed' >> test/errors.txt
+            sleep 40
+            adb shell am start -W -a android.intent.action.VIEW -d https://d3ward.github.io/toolz/adblock.html me.anasrizz.wisp || echo 'view failed' >> test/errors.txt
+            sleep 60
+            adb exec-out screencap -p > test/ad1.png
+            adb shell input swipe 540 1600 540 500 400; sleep 2
+            adb exec-out screencap -p > test/ad2.png
+            adb logcat -d | grep -i -E "ublock|uBO|WebExtension|extension" | tail -150 > test/log.txt || true
             adb logcat -d -b crash > test/crash.txt || true
       - name: Save screenshots
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/images/*.png test
+          git add test
           git commit -m "Add screenshots [skip ci]"
           git push
