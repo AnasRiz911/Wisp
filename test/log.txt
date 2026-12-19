@@ -1,0 +1,80 @@
+12-19 10:59:46.841  3928  4017 E GeckoConsole: [JavaScript Error: "WebExtension context not found!" {file: "resource://gre/modules/ExtensionParent.sys.mjs" line: 1365}]
+12-19 10:59:46.841  3928  4017 E GeckoConsole: getContextById@resource://gre/modules/ExtensionParent.sys.mjs:1365:13
+12-19 10:59:46.841  3928  4017 E GeckoConsole: recvAddListener@resource://gre/modules/ExtensionParent.sys.mjs:1263:24
+12-19 10:59:46.841  3928  4017 E GeckoConsole: _recv@resource://gre/modules/ConduitsChild.sys.mjs:90:20
+12-19 10:59:46.841  3928  4017 E GeckoConsole: receiveMessage@resource://gre/modules/ConduitsParent.sys.mjs:474:20
+12-19 10:59:46.967  3928  4017 E GeckoConsole: [JavaScript Error: "Promise resolved after context unloaded
+12-19 10:59:46.967  3928  4017 E GeckoConsole: " {file: "moz-extension://48889101-86ce-4020-a1aa-85eedf201cfb/js/vapi-background.js" line: 136}]
+12-19 10:59:46.967  3928  4017 E GeckoConsole: get@moz-extension://48889101-86ce-4020-a1aa-85eedf201cfb/js/vapi-background.js:136:37
+12-19 10:59:48.670  3928  4017 E GeckoConsole: [JavaScript Error: "Native manifests are not supported on android" {file: "resource://gre/modules/NativeManifests.sys.mjs" line: 47}]
+12-19 10:59:48.670  3928  4017 E GeckoConsole: init@resource://gre/modules/NativeManifests.sys.mjs:47:15
+12-19 10:59:48.670  3928  4017 E GeckoConsole: lookupManifest@resource://gre/modules/NativeManifests.sys.mjs:208:17
+12-19 10:59:48.670  3928  4017 E GeckoConsole: lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+12-19 10:59:48.670  3928  4017 E GeckoConsole: get@chrome://extensions/content/parent/ext-storage.js:388:24
+12-19 10:59:48.670  3928  4017 E GeckoConsole: recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1224:16
+12-19 10:59:48.670  3928  4017 E GeckoConsole: withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:667:14
+12-19 10:59:48.670  3928  4017 E GeckoConsole: recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:19
+12-19 10:59:48.670  3928  4017 E GeckoConsole: withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:677:26
+12-19 10:59:48.670  3928  4017 E GeckoConsole: recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1222:24
+12-19 10:59:48.670  3928  4017 E GeckoConsole: callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1173:14
+12-19 10:59:48.670  3928  4017 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1221:25
+12-19 10:59:48.671  3928  4017 E GeckoConsole: [JavaScript Error: "Native manifests are not supported on android" {file: "resource://gre/modules/NativeManifests.sys.mjs" line: 47}]
+12-19 10:59:48.671  3928  4017 E GeckoConsole: init@resource://gre/modules/NativeManifests.sys.mjs:47:15
+12-19 10:59:48.671  3928  4017 E GeckoConsole: lookupManifest@resource://gre/modules/NativeManifests.sys.mjs:208:17
+12-19 10:59:48.671  3928  4017 E GeckoConsole: lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+12-19 10:59:48.671  3928  4017 E GeckoConsole: get@chrome://extensions/content/parent/ext-storage.js:388:24
+12-19 10:59:48.671  3928  4017 E GeckoConsole: recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1224:16
+12-19 10:59:48.671  3928  4017 E GeckoConsole: withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:667:14
+12-19 10:59:48.671  3928  4017 E GeckoConsole: recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:19
+12-19 10:59:48.671  3928  4017 E GeckoConsole: withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:677:26
+12-19 10:59:48.671  3928  4017 E GeckoConsole: recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1222:24
+12-19 10:59:48.671  3928  4017 E GeckoConsole: callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1173:14
+12-19 10:59:48.671  3928  4017 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1221:25
+12-19 10:59:48.674  3928  4017 E GeckoConsole: [JavaScript Error: "Native manifests are not supported on android" {file: "resource://gre/modules/NativeManifests.sys.mjs" line: 47}]
+12-19 10:59:48.674  3928  4017 E GeckoConsole: init@resource://gre/modules/NativeManifests.sys.mjs:47:15
+12-19 10:59:48.674  3928  4017 E GeckoConsole: lookupManifest@resource://gre/modules/NativeManifests.sys.mjs:208:17
+12-19 10:59:48.674  3928  4017 E GeckoConsole: lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+12-19 10:59:48.674  3928  4017 E GeckoConsole: get@chrome://extensions/content/parent/ext-storage.js:388:24
+12-19 10:59:48.674  3928  4017 E GeckoConsole: recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1224:16
+12-19 10:59:48.674  3928  4017 E GeckoConsole: withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:667:14
+12-19 10:59:48.674  3928  4017 E GeckoConsole: recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:19
+12-19 10:59:48.674  3928  4017 E GeckoConsole: withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:677:26
+12-19 10:59:48.674  3928  4017 E GeckoConsole: recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1222:24
+12-19 10:59:48.674  3928  4017 E GeckoConsole: callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1173:14
+12-19 10:59:48.674  3928  4017 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1221:25
+12-19 10:59:48.687  3928  4017 E GeckoConsole: [JavaScript Error: "Native manifests are not supported on android" {file: "resource://gre/modules/NativeManifests.sys.mjs" line: 47}]
+12-19 10:59:48.687  3928  4017 E GeckoConsole: init@resource://gre/modules/NativeManifests.sys.mjs:47:15
+12-19 10:59:48.687  3928  4017 E GeckoConsole: lookupManifest@resource://gre/modules/NativeManifests.sys.mjs:208:17
+12-19 10:59:48.687  3928  4017 E GeckoConsole: lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+12-19 10:59:48.687  3928  4017 E GeckoConsole: get@chrome://extensions/content/parent/ext-storage.js:388:24
+12-19 10:59:48.687  3928  4017 E GeckoConsole: recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1224:16
+12-19 10:59:48.687  3928  4017 E GeckoConsole: withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:667:14
+12-19 10:59:48.687  3928  4017 E GeckoConsole: recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:19
+12-19 10:59:48.687  3928  4017 E GeckoConsole: withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:677:26
+12-19 10:59:48.687  3928  4017 E GeckoConsole: recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1222:24
+12-19 10:59:48.687  3928  4017 E GeckoConsole: callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1173:14
+12-19 10:59:48.687  3928  4017 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1221:25
+12-19 10:59:48.761  3928  4017 E GeckoConsole: [JavaScript Error: "Native manifests are not supported on android" {file: "resource://gre/modules/NativeManifests.sys.mjs" line: 47}]
+12-19 10:59:48.761  3928  4017 E GeckoConsole: init@resource://gre/modules/NativeManifests.sys.mjs:47:15
+12-19 10:59:48.761  3928  4017 E GeckoConsole: lookupManifest@resource://gre/modules/NativeManifests.sys.mjs:208:17
+12-19 10:59:48.761  3928  4017 E GeckoConsole: lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+12-19 10:59:48.761  3928  4017 E GeckoConsole: get@chrome://extensions/content/parent/ext-storage.js:388:24
+12-19 10:59:48.761  3928  4017 E GeckoConsole: recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1224:16
+12-19 10:59:48.761  3928  4017 E GeckoConsole: withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:667:14
+12-19 10:59:48.761  3928  4017 E GeckoConsole: recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:19
+12-19 10:59:48.761  3928  4017 E GeckoConsole: withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:677:26
+12-19 10:59:48.761  3928  4017 E GeckoConsole: recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1222:24
+12-19 10:59:48.761  3928  4017 E GeckoConsole: callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1173:14
+12-19 10:59:48.761  3928  4017 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1221:25
+12-19 10:59:48.936  3928  4017 E GeckoConsole: [JavaScript Error: "Native manifests are not supported on android" {file: "resource://gre/modules/NativeManifests.sys.mjs" line: 47}]
+12-19 10:59:48.936  3928  4017 E GeckoConsole: init@resource://gre/modules/NativeManifests.sys.mjs:47:15
+12-19 10:59:48.936  3928  4017 E GeckoConsole: lookupManifest@resource://gre/modules/NativeManifests.sys.mjs:208:17
+12-19 10:59:48.936  3928  4017 E GeckoConsole: lookupManagedStorage@chrome://extensions/content/parent/ext-storage.js:89:36
+12-19 10:59:48.936  3928  4017 E GeckoConsole: get@chrome://extensions/content/parent/ext-storage.js:388:24
+12-19 10:59:48.936  3928  4017 E GeckoConsole: recvAPICall/result</</<@resource://gre/modules/ExtensionParent.sys.mjs:1224:16
+12-19 10:59:48.936  3928  4017 E GeckoConsole: withCallContextData@resource://gre/modules/ExtensionParent.sys.mjs:667:14
+12-19 10:59:48.936  3928  4017 E GeckoConsole: recvAPICall/result</<@resource://gre/modules/ExtensionParent.sys.mjs:1223:19
+12-19 10:59:48.936  3928  4017 E GeckoConsole: withPendingBrowser@resource://gre/modules/ExtensionParent.sys.mjs:677:26
+12-19 10:59:48.936  3928  4017 E GeckoConsole: recvAPICall/result<@resource://gre/modules/ExtensionParent.sys.mjs:1222:24
+12-19 10:59:48.936  3928  4017 E GeckoConsole: callAndLog@resource://gre/modules/ExtensionParent.sys.mjs:1173:14
+12-19 10:59:48.936  3928  4017 E GeckoConsole: recvAPICall@resource://gre/modules/ExtensionParent.sys.mjs:1221:25
