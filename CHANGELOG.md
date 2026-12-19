@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.1 (2026-12-19)
+- Security: WebRTC can no longer send traffic outside the proxy (stops a real-IP leak in Tor mode). The uBlock Origin download is now checked against a pinned SHA-256 at build time.
+
 ## 1.4.0 (2026-12-19)
 - Secure tunnel only. Wisp now loads pages only while a VPN app is on or Tor (Orbot) is running. If the tunnel drops, everything stops at once and the page is cleared.
 - One-tap shield: pick Phone VPN or Tor, and open Proton VPN, RiseupVPN, Calyx VPN or Orbot (all free and open source) or get them if missing.

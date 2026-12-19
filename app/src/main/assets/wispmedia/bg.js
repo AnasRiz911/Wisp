@@ -82,3 +82,6 @@ browser.runtime.onConnect.addListener((p) => {
 });
 
 link();
+
+// WebRTC can talk over UDP outside the proxy and show your real address; only proxied connections are allowed.
+try { browser.privacy.network.webRTCIPHandlingPolicy.set({ value: "disable_non_proxied_udp" }); } catch (e) {}

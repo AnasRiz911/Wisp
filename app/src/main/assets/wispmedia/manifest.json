@@ -12,6 +12,7 @@
   "geckoViewAddons",
   "webRequest",
   "proxy",
+  "privacy",
   "<all_urls>"
  ],
  "content_scripts": [
