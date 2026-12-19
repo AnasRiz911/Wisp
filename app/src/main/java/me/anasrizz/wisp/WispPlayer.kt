@@ -52,6 +52,9 @@ class WispPlayer(private val act: MainActivity) {
 
     private fun cmd(c: String, build: JSONObject.() -> Unit = {}) { send?.invoke(JSONObject().put("c", c).apply(build)) }
 
+    var onFail: (() -> Unit)? = null
+    private var sniffed = false
+
     fun openDirect(src: String, page: String, name: String, isAudio: Boolean, startSec: Double, speed: Float, hint: String = "", fromPage: Boolean = false) {
         sniffed = fromPage
         release()
