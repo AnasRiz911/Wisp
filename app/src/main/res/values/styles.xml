@@ -1,0 +1,9 @@
+<resources>
+    <color name="brand">#141318</color>
+    <style name="App" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#D0BCFF</item>
+        <item name="android:statusBarColor">#141318</item>
+        <item name="android:navigationBarColor">#141318</item>
+        <item name="android:windowBackground">@color/brand</item>
+    </style>
+</resources>

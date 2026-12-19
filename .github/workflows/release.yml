@@ -1,0 +1,48 @@
+name: Release
+on:
+  push: { branches: [main], paths-ignore: ['**.md', 'docs/**'] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: Fetch uBlock Origin
+        run: |
+          curl -fsSL -o ubo.xpi https://github.com/gorhill/uBlock/releases/download/1.77.4/uBlock0_1.77.4.firefox.signed.xpi
+          unzip -q ubo.xpi -d app/src/main/assets/ublock
+      - name: Build signed APK
+        env: { KEY_PASS: '${{ secrets.KEY_PASS }}', KEYSTORE: '${{ secrets.KEYSTORE_B64 }}' }
+        run: |
+          echo "$KEYSTORE" | base64 -d > release.jks
+          set -o pipefail
+          gradle --no-daemon :app:assembleRelease 2>&1 | tee build.log || {
+            MSG=$(grep -E -A6 '^e: |error:|What went wrong' build.log | head -40 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error::$MSG"; exit 1; }
+      - name: Publish release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          . ./version.properties
+          TAG=v$major.$minor.$patch
+          if gh release view $TAG >/dev/null 2>&1; then echo "$TAG already released"; exit 0; fi
+          APK=Wisp-$TAG.apk
+          cp app/build/outputs/apk/release/app-release.apk $APK
+          CODE=$((major * 10000 + minor * 100 + patch))
+          awk -v v="$major.$minor.$patch" '$1=="##"{p=($2==v); next} p' CHANGELOG.md > notes.md
+          grep -q . notes.md || { echo "::error::CHANGELOG.md has no entry for $major.$minor.$patch"; exit 1; }
+          gh release create $TAG $APK --title "Wisp $major.$minor.$patch (build $CODE)" --notes-file notes.md
+          # A patch from the previous release, so most phones only download what changed.
+          PREV=$(gh release list --limit 2 --json tagName -q '.[].tagName' | grep -v "^$TAG$" | head -1 || true)
+          if [ -n "$PREV" ]; then
+            gh release download "$PREV" -p '*.apk' -O previous.apk
+            IFS=. read -r a b c <<< "${PREV#v}"
+            # "z-" keeps the APK listed first.
+            FROM=z-from-$((a * 10000 + b * 100 + c)).yzp
+            python3 .github/tools/patch.py previous.apk $APK $FROM
+            gh release upload $TAG $FROM
+          fi

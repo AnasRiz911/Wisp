@@ -1,0 +1,49 @@
+name: Screenshots
+on:
+  push: { branches: [screenshots] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: Build x86_64 APK
+        env: { KEY_PASS: '${{ secrets.KEY_PASS }}', KEYSTORE: '${{ secrets.KEYSTORE_B64 }}' }
+        run: |
+          curl -fsSL -o ubo.xpi https://github.com/gorhill/uBlock/releases/download/1.77.4/uBlock0_1.77.4.firefox.signed.xpi
+          unzip -q ubo.xpi -d app/src/main/assets/ublock
+          echo "$KEYSTORE" | base64 -d > release.jks
+          gradle --no-daemon :app:assembleRelease -Pabi=x86_64
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            mkdir -p test docs/images
+            adb install -g app/build/outputs/apk/release/app-release.apk || echo 'install failed' >> test/errors.txt
+            adb shell am start -W -n me.anasrizz.wisp/.MainActivity || echo 'start failed' >> test/errors.txt
+            sleep 25
+            adb exec-out screencap -p > docs/images/home.png
+            adb shell am start -W -a android.intent.action.VIEW -d https://example.com me.anasrizz.wisp || echo 'view failed' >> test/errors.txt
+            sleep 25
+            adb exec-out screencap -p > docs/images/page.png
+            bash .github/menu-test.sh || echo 'menu failed' >> test/errors.txt
+            adb logcat -d -b crash > test/crash.txt || true
+      - name: Save screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/images/*.png test
+          git commit -m "Add screenshots [skip ci]"
+          git push
