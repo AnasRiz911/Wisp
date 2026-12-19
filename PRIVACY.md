@@ -19,3 +19,7 @@ Media plays in Wisp's own player. Its read-ahead cache lives in the app cache an
 
 ## Encrypted connections
 Wisp looks up site names with DNS over HTTPS (Cloudflare) with no fallback to plain DNS, and only loads HTTPS pages. A network administrator or ISP can no longer read the pages, searches or DNS lookups, but still sees the servers' IP addresses and connection times. Cloudflare sees the site names you look up. Wisp is not a VPN or Tor: sites you visit still see your IP address.
+
+
+## Tor (Orbot)
+When the shield is on, Wisp sends pages, media and update checks through the Orbot app's local Tor proxy (127.0.0.1:9050). Orbot is a separate app from the Guardian Project that you install and start yourself. If Orbot is not running, connections fail instead of going direct. Tor hides your IP address from sites and your destination from your network, but it is slow and is not a guarantee of anonymity.

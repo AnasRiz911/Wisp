@@ -11,6 +11,7 @@
   "nativeMessaging",
   "geckoViewAddons",
   "webRequest",
+  "proxy",
   "<all_urls>"
  ],
  "content_scripts": [

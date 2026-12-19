@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.0 (2026-12-19)
+- One-tap shield button: switch between a direct connection and Tor through Orbot. Pages, media and update checks all go through Tor when it is on, and fail instead of leaking if Orbot stops. Shortcut to your phone's VPN settings in the menu.
+
 ## 1.2.0 (2026-12-19)
 - Encrypted DNS (DNS over HTTPS, no plain-DNS fallback) and HTTPS-only browsing, so the network cannot read the sites you look up. Wisp is not a VPN: sites still see your IP address.
 

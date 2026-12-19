@@ -55,6 +55,9 @@ class MainActivity : ComponentActivity() {
     private var mediaReady = false
     private var blockerReady = false
     private var queued: String? = null
+    private var tor = false
+    private var netReady = false
+    private lateinit var shield: ImageView
     private var trusted = ""
     private var asking = false
     private val idle = android.os.Handler(android.os.Looper.getMainLooper())
@@ -79,6 +82,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(state)
         applySecure()
         val rt = runtime(this)
+        tor = prefs.getBoolean("tor", false)
+        routeJava()
         player = WispPlayer(this)
         player.send = { m -> runCatching { port?.postMessage(m) } }
         // If a found stream will not play, the page's own video is shown under Wisp's controls instead.
@@ -115,6 +120,8 @@ class MainActivity : ComponentActivity() {
             addView(icon(R.drawable.ic_back, "Back") { if (canGoBack) session.goBack() }, LinearLayout.LayoutParams(112, 112))
             addView(address, LinearLayout.LayoutParams(0, 112, 1f).apply { setMargins(8, 0, 8, 0) })
             addView(icon(R.drawable.ic_reload, "Reload") { session.reload() }, LinearLayout.LayoutParams(112, 112))
+            shield = icon(R.drawable.ic_shield, "Connection: tap to switch between direct and Tor") { switchNet() }
+            addView(shield, LinearLayout.LayoutParams(112, 112))
             addView(icon(R.drawable.ic_clear, "Clear everything") { wipe() }, LinearLayout.LayoutParams(112, 112))
             addView(icon(R.drawable.ic_menu, "Menu") { menu() }, LinearLayout.LayoutParams(112, 112))
         }
@@ -147,6 +154,7 @@ class MainActivity : ComponentActivity() {
                 else -> finish()
             }
         }
+        if (tor) orbotUp { if (!it) orbotSheet() }
         if (prefs.getBoolean("auto", true)) Updates.check(this)
         handle(intent)
     }
@@ -185,7 +193,7 @@ class MainActivity : ComponentActivity() {
                 return null
             }
             override fun onLoadError(s: GeckoSession, uri: String?, error: WebRequestError): GeckoResult<String>? {
-                Sheet(this@MainActivity, "Can't load page", "Check your connection and try again.")
+                Sheet(this@MainActivity, "Can't load page", if (tor) "Orbot may have stopped. Check it is connected, or tap the shield to go direct." else "Check your connection and try again.")
                     .button("Try again") { s.loadUri(uri ?: "about:blank") }.button("Close").show()
                 return null
             }
@@ -217,7 +225,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handle(intent) }
 
     private fun load(url: String) {
-        if (blockerReady) session.loadUri(url) else queued = url
+        if (blockerReady && netReady) session.loadUri(url) else queued = url
     }
 
     private fun handle(intent: Intent) {
@@ -243,6 +251,7 @@ class MainActivity : ComponentActivity() {
             e.setMessageDelegate(object : WebExtension.MessageDelegate {
                 override fun onConnect(p: WebExtension.Port) {
                     port = p
+                    runOnUiThread { applyNet() }
                     p.setDelegate(object : WebExtension.PortDelegate {
                         override fun onPortMessage(message: Any, port: WebExtension.Port) { runOnUiThread { media(message) } }
                         override fun onDisconnect(port: WebExtension.Port) { if (this@MainActivity.port === port) this@MainActivity.port = null }
@@ -253,13 +262,15 @@ class MainActivity : ComponentActivity() {
         }, {})
         // Never wait forever for the blocker; fall back after 8 seconds and say so in the menu.
         if (extensionsDone) return
-        idle.postDelayed({ if (!blockerReady) { blocker = "slow to start"; finishInstall() } }, 8000)
+        idle.postDelayed({ if (!tor && !netReady) netReady = true; if (!blockerReady) { blocker = "slow to start"; finishInstall() } else flush() }, 8000)
     }
 
     private fun finishInstall() {
         extensionsDone = true; blockerReady = true
-        queued?.let { queued = null; session.loadUri(it) }
+        flush()
     }
+
+    private fun flush() { if (blockerReady && netReady) queued?.let { queued = null; session.loadUri(it) } }
 
     private fun media(message: Any) {
         val m = message as? JSONObject ?: return
@@ -270,6 +281,11 @@ class MainActivity : ComponentActivity() {
             "attach" -> player.openMirror(m.optString("kind") == "audio", m.optString("title"))
             "state" -> player.onState(m)
             "gone" -> if (player.mirror) player.close()
+            "proxy" -> if (!m.optBoolean("ok") && tor) {
+                // Without proxy support the pages could not be routed, so Tor mode is refused rather than leaking.
+                tor = false; prefs.edit().putBoolean("tor", false).apply(); applyNet()
+                Sheet(this, "Tor mode unavailable", "This version of the browser engine can't route pages through Orbot, so Wisp stays on a direct connection.").button("OK").show()
+            }
         }
     }
 
@@ -302,6 +318,51 @@ class MainActivity : ComponentActivity() {
             else -> "https://duckduckgo.com/?q=" + Uri.encode(input)
         }
         trusted = siteOf(url); load(url)
+    }
+
+    private fun orbotUp(done: (Boolean) -> Unit) {
+        Thread {
+            val ok = try { java.net.Socket().use { it.connect(java.net.InetSocketAddress("127.0.0.1", 9050), 1500) }; true } catch (e: Exception) { false }
+            runOnUiThread { done(ok) }
+        }.start()
+    }
+
+    /** Sends the mode to the page router, routes media and update traffic the same way, and tints the shield. */
+    private fun applyNet() {
+        routeJava()
+        runCatching { port?.postMessage(JSONObject().put("c", "net").put("tor", tor)) }
+        if (port != null) { netReady = true; flush() }
+        shield.setColorFilter(if (tor) Ui.ACCENT else Color.WHITE)
+    }
+
+    private fun routeJava() {
+        val socks = java.net.Proxy(java.net.Proxy.Type.SOCKS, java.net.InetSocketAddress.createUnresolved("127.0.0.1", 9050))
+        java.net.ProxySelector.setDefault(object : java.net.ProxySelector() {
+            override fun select(u: java.net.URI?) = listOf(if (tor) socks else java.net.Proxy.NO_PROXY)
+            override fun connectFailed(u: java.net.URI?, a: java.net.SocketAddress?, e: java.io.IOException?) {}
+        })
+    }
+
+    private fun switchNet() {
+        if (tor) { tor = false; prefs.edit().putBoolean("tor", false).apply(); applyNet(); wipe(); Toast.makeText(this, "Direct connection", Toast.LENGTH_SHORT).show(); return }
+        orbotUp { up ->
+            if (up) {
+                tor = true; prefs.edit().putBoolean("tor", true).apply(); applyNet(); wipe()
+                Toast.makeText(this, "Connected through Tor (Orbot)", Toast.LENGTH_SHORT).show()
+            } else orbotSheet()
+        }
+    }
+
+    private fun orbotSheet() {
+        val installed = runCatching { packageManager.getPackageInfo("org.torproject.android", 0); true }.getOrDefault(false)
+        val s = Sheet(this, "Orbot isn't running", if (installed) "Start Orbot and connect it, come back, then tap the shield again."
+            else "Orbot (free, open source, from the Guardian Project) provides the Tor connection. Install it, start it, then tap the shield again.")
+        if (installed) s.button("Open Orbot") {
+            sendBroadcast(Intent("org.torproject.android.intent.action.START").setPackage("org.torproject.android")
+                .putExtra("org.torproject.android.intent.extra.PACKAGE_NAME", packageName))
+            packageManager.getLaunchIntentForPackage("org.torproject.android")?.let { startActivity(it) }
+        } else s.button("Get Orbot") { load("https://guardianproject.info/apps/org.torproject.android/") }
+        s.button("Use a VPN app instead") { startActivity(Intent(android.provider.Settings.ACTION_VPN_SETTINGS)) }.button("Cancel").show()
     }
 
     private fun siteOf(url: String): String {
@@ -342,7 +403,9 @@ class MainActivity : ComponentActivity() {
         val secure = prefs.getBoolean("secure", true)
         val desktop = session.settings.userAgentMode == GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
         val script = session.settings.allowJavascript
-        Sheet(this, "Wisp ${BuildConfig.VERSION_NAME}", "uBlock Origin: $blocker\nMedia: Wisp player\nDNS: encrypted (DoH), HTTPS only\nCookies: blocked\nDownloads: off\nHistory: none")
+        Sheet(this, "Wisp ${BuildConfig.VERSION_NAME}", "Connection: ${if (tor) "Tor via Orbot" else "Direct"}\nuBlock Origin: $blocker\nMedia: Wisp player\nDNS: encrypted (DoH), HTTPS only\nCookies: blocked\nDownloads: off\nHistory: none")
+            .button("Connection: ${if (tor) "Tor (Orbot)" else "Direct"}") { switchNet() }
+            .button("Phone VPN settings") { startActivity(Intent(android.provider.Settings.ACTION_VPN_SETTINGS)) }
             .button("Clear everything now") { wipe() }
             .button("Desktop site: ${if (desktop) "On" else "Off"}") {
                 session.settings.userAgentMode = if (desktop) GeckoSessionSettings.USER_AGENT_MODE_MOBILE else GeckoSessionSettings.USER_AGENT_MODE_DESKTOP

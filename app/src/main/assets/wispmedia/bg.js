@@ -3,14 +3,24 @@ const pages = new Set();
 let active = null, native = null;
 const found = new Map(); // tab id -> media links seen, newest last
 
+// Connection mode, set by the app: tor = Orbot on 127.0.0.1:9050. Until the app has said, requests fail rather than leak.
+let tor = null, proxyOk = false;
+try {
+  browser.proxy.onRequest.addListener(() => (tor === false ? { type: "direct" } :
+    { type: "socks", host: "127.0.0.1", port: tor ? 9050 : 9, proxyDNS: true, failoverTimeout: 0 }), { urls: ["<all_urls>"] });
+  proxyOk = true;
+} catch (e) { proxyOk = false; }
+
 function link() {
   if (native) return native;
   native = browser.runtime.connectNative("wisp");
   native.onMessage.addListener((m) => {
+    if (m.c === "net") { tor = !!m.tor; return; }
     if (m.c === "closed") { pages.forEach((p) => { try { p.postMessage(m); } catch (e) {} }); return; }
     if (active) { try { active.postMessage(m); } catch (e) {} }
   });
   native.onDisconnect.addListener(() => { native = null; });
+  native.postMessage({ t: "proxy", ok: proxyOk });
   return native;
 }
 
@@ -70,3 +80,5 @@ browser.runtime.onConnect.addListener((p) => {
   });
   p.onDisconnect.addListener(() => { pages.delete(p); if (active === p) { active = null; try { link().postMessage({ t: "gone" }); } catch (e) {} } });
 });
+
+link();
