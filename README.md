@@ -15,6 +15,10 @@ A private Android browser that leaves no trace. Material Expressive, built on Mo
 - **No downloads.** Files are ignored, not saved.
 - **No history, no accounts, no analytics.** Nothing is recorded, and there is nothing to sync.
 - **Wipes itself.** When you leave the app, and again when it starts, the page, history, cookies, site data and caches are erased.
+- **One media player.** Videos and sounds play in Wisp's own Material Expressive player, with a wavy progress line, ±10 seconds, speed, mute, loop and full screen. Files with a plain web address are played by the app itself with a cache that is erased with everything else.
+- **Asks before leaving a site.** Redirects to another site, pop-ups and scripts that move you away wait for your answer.
+- **No background.** Media stops when you leave the app, and the app closes itself after wiping.
+- **Auto-clear.** After 5 minutes without use everything is cleared. This cannot be turned off.
 - **Hidden.** It is left out of the recent-apps list, and its screen is blank there. Screenshots are blocked; you can allow them in the menu.
 - **uBlock Origin built in**, plus strict tracking protection and Global Privacy Control.
 - **In-app updates.** Wisp checks GitHub for a new version when it starts (you can turn this off), shows what changed and installs it without leaving the app. Updates download only the parts that changed when possible.

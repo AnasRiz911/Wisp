@@ -36,10 +36,27 @@ jobs:
             adb shell am start -W -n me.anasrizz.wisp/.MainActivity || echo 'start failed' >> test/errors.txt
             sleep 25
             adb exec-out screencap -p > docs/images/home.png
-            adb shell am start -W -a android.intent.action.VIEW -d https://example.com me.anasrizz.wisp || echo 'view failed' >> test/errors.txt
-            sleep 25
+            # 1. A video file plays in the app's own player
+            adb shell am start -W -a android.intent.action.VIEW -d https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4 me.anasrizz.wisp || echo 'video view failed' >> test/errors.txt
+            sleep 45
+            adb exec-out screencap -p > docs/images/player.png
+            sleep 6
+            adb exec-out screencap -p > test/player2.png
+            # 2. A redirect to another site must ask first
+            adb shell am start -W -a android.intent.action.VIEW -d 'https://httpbin.org/redirect-to?url=https%3A%2F%2Fexample.org%2F' me.anasrizz.wisp || echo 'redirect view failed' >> test/errors.txt
+            sleep 30
+            adb exec-out screencap -p > docs/images/redirect.png
+            # 3. The idle wipe (20 s in test builds)
+            adb shell am start -W -a android.intent.action.VIEW -d https://example.com me.anasrizz.wisp
+            sleep 15
             adb exec-out screencap -p > docs/images/page.png
+            sleep 40
+            adb exec-out screencap -p > test/idle.png
             bash .github/menu-test.sh || echo 'menu failed' >> test/errors.txt
+            # 4. Leaving the app must close it completely
+            adb shell input keyevent KEYCODE_HOME
+            sleep 8
+            adb shell pidof me.anasrizz.wisp > test/pid-after-leaving.txt || echo none > test/pid-after-leaving.txt
             adb logcat -d -b crash > test/crash.txt || true
       - name: Save screenshots
         run: |
