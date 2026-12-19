@@ -16,6 +16,7 @@ jobs:
         env: { KEY_PASS: '${{ secrets.KEY_PASS }}', KEYSTORE: '${{ secrets.KEYSTORE_B64 }}' }
         run: |
           curl -fsSL -o ubo.xpi https://github.com/gorhill/uBlock/releases/download/1.77.4/uBlock0_1.77.4.firefox.signed.xpi
+          mkdir -p app/src/main/assets/ublock
           unzip -q ubo.xpi -d app/src/main/assets/ublock
           echo "$KEYSTORE" | base64 -d > release.jks
           gradle --no-daemon :app:assembleRelease -Pabi=x86_64

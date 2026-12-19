@@ -15,6 +15,7 @@ jobs:
       - name: Fetch uBlock Origin
         run: |
           curl -fsSL -o ubo.xpi https://github.com/gorhill/uBlock/releases/download/1.77.4/uBlock0_1.77.4.firefox.signed.xpi
+          mkdir -p app/src/main/assets/ublock
           unzip -q ubo.xpi -d app/src/main/assets/ublock
       - name: Build signed APK
         env: { KEY_PASS: '${{ secrets.KEY_PASS }}', KEYSTORE: '${{ secrets.KEYSTORE_B64 }}' }
