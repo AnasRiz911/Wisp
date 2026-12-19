@@ -11,3 +11,7 @@ Wisp does not collect, store or send any personal data to its developer. There a
 **Limits:** Wisp does not hide your IP address from sites or your network. Deleting data from flash storage cannot be guaranteed against forensic recovery.
 
 Contact: anasrizz@proton.me
+
+
+## Media and inactivity
+Media plays in Wisp's own player. Its read-ahead cache lives in the app cache and is deleted whenever the app is left, wiped, or after 5 minutes of inactivity (this cannot be turned off). Nothing plays in the background and no media notification or service exists. Pages that try to open another site on their own ask you first.

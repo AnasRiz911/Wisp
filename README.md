@@ -34,3 +34,9 @@ Pushing to `main` builds, signs and publishes a release with GitHub Actions. Ver
 
 ## Licence
 GPLv3, see [LICENSE](LICENSE). Includes [uBlock Origin](https://github.com/gorhill/uBlock) (GPLv3) and [Mozilla GeckoView](https://mozilla.github.io/geckoview/) (MPL 2.0). Not affiliated with Mozilla.
+
+
+## Media player, safety net and redirects
+- All videos and music play in Wisp's Material Expressive player (wavy progress line, speed, skip, loop, captions, quality limit, brightness/volume swipes).
+- Leaving the app wipes and closes it. After 5 minutes of no touch or playback it wipes itself; there is no toggle.
+- Automatic jumps to another site ask for confirmation first.
