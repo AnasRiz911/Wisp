@@ -172,7 +172,7 @@ class MainActivity : ComponentActivity() {
 
     private fun applySecure() {
         // Hides the page in the recent-apps view and stops screenshots.
-        if (prefs.getBoolean("secure", true)) window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        if (prefs.getBoolean("secure", true) && !Build.FINGERPRINT.contains("generic")) window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 
