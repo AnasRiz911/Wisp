@@ -86,7 +86,7 @@ private fun time(ms: Long): String {
 fun PlayerHost(p: WispPlayer) {
     WispTheme {
         AnimatedVisibility(p.open, enter = fadeIn() + scaleIn(initialScale = 0.9f, animationSpec = spring(0.6f, 300f)), exit = fadeOut() + scaleOut(targetScale = 0.9f)) {
-            if (p.mirror) Dock(p) else Full(p)
+            Full(p)
         }
     }
 }
@@ -96,42 +96,6 @@ private fun Speeds(p: WispPlayer) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f).forEach { r ->
             FilterChip(p.rate == r, { p.speed(r) }, label = { Text(if (r == 1f) "1x" else "${r}x") })
-        }
-    }
-}
-
-/** Page-owned media (built in memory): the page keeps the picture, Wisp shows the controls. */
-@Composable
-private fun Dock(p: WispPlayer) {
-    var more by remember { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().padding(bottom = 84.dp), contentAlignment = Alignment.BottomCenter) {
-        Surface(Modifier.padding(12.dp).fillMaxWidth(), shape = RoundedCornerShape(32.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 6.dp) {
-            Column(Modifier.padding(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    FilledIconButton({ p.toggle() }, Modifier.size(52.dp)) {
-                        Icon(if (p.playing) Icons.Default.Pause else Icons.Default.PlayArrow, "Play or pause")
-                    }
-                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                        Text(p.title.ifBlank { "Playing" }, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
-                        Text("${time(p.pos)} / ${time(p.dur)}", style = MaterialTheme.typography.labelMedium)
-                    }
-                    IconButton({ p.pageFullscreen() }) { Icon(Icons.Default.Fullscreen, "Full screen") }
-                    IconButton({ more = !more }) { Icon(Icons.Default.Tune, "More") }
-                    IconButton({ p.close() }) { Icon(Icons.Default.Close, "Stop") }
-                }
-                WavySeek(if (p.dur > 0) p.pos / p.dur.toFloat() else 0f, 0f, p.playing, { p.seekTo((it * p.dur).toLong()) }, Modifier.fillMaxWidth())
-                AnimatedVisibility(more) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Speeds(p)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(p.muted, { p.mute(!p.muted) }, label = { Text("Mute") })
-                            FilterChip(p.loop, { p.loopTo(!p.loop) }, label = { Text("Loop") })
-                            AssistChip({ p.seekBy(-10_000) }, label = { Text("-10 s") })
-                            AssistChip({ p.seekBy(10_000) }, label = { Text("+10 s") })
-                        }
-                    }
-                }
-            }
         }
     }
 }
@@ -151,7 +115,7 @@ private fun Full(p: WispPlayer) {
     LaunchedEffect(hud) { if (hud != null) { delay(900); hud = null } }
     DisposableEffect(Unit) { onDispose { act.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED } }
 
-    Box(Modifier.fillMaxSize().background(Color.Black)
+    Box(Modifier.fillMaxSize().background(if (p.mirror) Color.Transparent else Color.Black)
         .pointerInput(locked) {
             detectTapGestures(
                 onTap = { controls = !controls },
@@ -185,7 +149,7 @@ private fun Full(p: WispPlayer) {
                 }
             }
         }
-        AndroidView({ c ->
+        if (!p.mirror) AndroidView({ c ->
             PlayerView(c).apply { useController = false; setShutterBackgroundColor(android.graphics.Color.BLACK) }
         }, Modifier.fillMaxSize(), update = {
             it.player = p.player
@@ -235,15 +199,15 @@ private fun Full(p: WispPlayer) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(p.muted, { p.mute(!p.muted) }, label = { Text("Mute") })
                 FilterChip(p.loop, { p.loopTo(!p.loop) }, label = { Text("Loop") })
-                FilterChip(p.captions, { p.showCaptions(!p.captions) }, label = { Text("Captions") })
+                if (!p.mirror) FilterChip(p.captions, { p.showCaptions(!p.captions) }, label = { Text("Captions") })
             }
             if (!p.audio) {
                 Text("Picture", style = MaterialTheme.typography.titleMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Fit", "Zoom", "Fill").forEachIndexed { i, n -> FilterChip(p.fit == i, { p.fit = i }, label = { Text(n) }) }
+                    listOf("Fit", "Zoom", "Fill").forEachIndexed { i, n -> FilterChip(p.fit == i, { p.fitTo(i) }, label = { Text(n) }) }
                 }
-                Text("Quality limit", style = MaterialTheme.typography.titleMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!p.mirror) Text("Quality limit", style = MaterialTheme.typography.titleMedium)
+                if (!p.mirror) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(0 to "Auto", 360 to "360p", 720 to "720p", 1080 to "1080p").forEach { (h, n) -> FilterChip(p.maxHeight == h, { p.setQuality(h) }, label = { Text(n) }) }
                 }
             }

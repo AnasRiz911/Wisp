@@ -15,10 +15,25 @@
     send(Object.assign({ t: "state", pos: v.currentTime, dur: isFinite(v.duration) ? v.duration : 0, paused: v.paused, ended: v.ended,
       rate: v.playbackRate, muted: v.muted, vol: v.volume, loop: v.loop, wait: v.readyState < 3 && !v.paused }, extra || {}));
   }
+  let saved = null, st = null;
+  function cover(v, on) {
+    if (on && !saved) {
+      saved = { css: v.getAttribute("style"), ctl: v.controls };
+      v.controls = false;
+      v.style.cssText = (saved.css || "") + ";position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;z-index:2147483647!important;background:#000!important;object-fit:contain!important;transform:none!important";
+      st = document.createElement("style");
+      st.textContent = "html,body{overflow:hidden!important}body>*:not(:has(video)):not(video){visibility:hidden!important}video{visibility:visible!important}";
+      (document.head || document.documentElement).appendChild(st);
+    } else if (!on && saved) {
+      if (saved.css === null) v.removeAttribute("style"); else v.setAttribute("style", saved.css);
+      v.controls = saved.ctl; saved = null; if (st) st.remove(); st = null;
+    }
+  }
   function attach(v) {
-    active = v; clearInterval(timer);
+    if (active && active !== v) cover(active, false);
+    active = v; cover(v, true); clearInterval(timer);
     send({ t: "attach", kind: kind(v), title: document.title, page: location.href });
-    timer = setInterval(() => { if (!active || !active.isConnected) { clearInterval(timer); send({ t: "gone" }); active = null; return; } state(active); }, 500);
+    timer = setInterval(() => { if (!active || !active.isConnected) { clearInterval(timer); cover(active, false); send({ t: "gone" }); active = null; return; } state(active); }, 500);
   }
   function take(v) {
     const src = v.currentSrc || v.src;
@@ -44,8 +59,8 @@
       case "rate": v.playbackRate = m.r; break;
       case "mute": v.muted = m.m; break;
       case "loop": v.loop = m.l; break;
-      case "fs": try { v.requestFullscreen(); } catch (e) {} break;
-      case "detach": clearInterval(timer); active = null; forget(); break;
+      case "fit": v.style.setProperty("object-fit", m.f, "important"); break;
+      case "detach": clearInterval(timer); cover(v, false); active = null; forget(); break;
     }
     state(v);
   });

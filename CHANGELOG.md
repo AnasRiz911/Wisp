@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (2026-12-19)
+- Every video now plays inside Wisp's player with the full controls, including sites that stream through the page (the page's picture is shown full screen under Wisp's controls instead of a small bar).
+- Fit, speed, mute, loop, skip, seek, brightness and volume work for these videos too.
+
 ## 1.1.0 (2026-12-19)
 - New Material Expressive media player for the whole app. Videos and music from any page open in Wisp's own player with a squiggly progress line, 10 s skip, hold for 2x, speed, loop, mute, captions, picture fit, quality limit, brightness and volume swipes, screen lock and rotate. A read-ahead cache keeps playback smooth.
 - Media that a page builds in memory stays in the page and is controlled from a Wisp control bar.
