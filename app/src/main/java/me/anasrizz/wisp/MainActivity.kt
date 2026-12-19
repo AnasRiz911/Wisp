@@ -162,7 +162,7 @@ class MainActivity : ComponentActivity() {
                 val uri = request.uri
                 val scheme = Uri.parse(uri).scheme
                 if (!(scheme == "http" || scheme == "https" || uri == "about:blank")) return GeckoResult.fromValue(AllowOrDeny.DENY)
-                if (uri == "about:blank" || !request.isTopLevel) return GeckoResult.fromValue(AllowOrDeny.ALLOW)
+                if (uri == "about:blank") return GeckoResult.fromValue(AllowOrDeny.ALLOW)
                 val site = siteOf(uri)
                 val typed = request.isDirectNavigation
                 val sameSite = site == trusted || site == siteOf(current)
