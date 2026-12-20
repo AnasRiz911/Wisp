@@ -53,10 +53,15 @@ class WispPlayer(private val act: MainActivity) {
     private fun cmd(c: String, build: JSONObject.() -> Unit = {}) { send?.invoke(JSONObject().put("c", c).apply(build)) }
 
     var onFail: (() -> Unit)? = null
+    var onSave: (() -> Unit)? = null
+    var canSave by mutableStateOf(false)
+    var saveUrl = ""; var savePage = ""
     private var sniffed = false
 
     fun openDirect(src: String, page: String, name: String, isAudio: Boolean, startSec: Double, speed: Float, hint: String = "", fromPage: Boolean = false) {
         sniffed = fromPage
+        canSave = hint != "hls" && hint != "dash" && !src.contains(".m3u8", true) && !src.contains(".mpd", true)
+        saveUrl = src; savePage = page
         release()
         error = null; mirror = false; audio = isAudio; title = name.ifBlank { src.substringAfterLast('/').substringBefore('?') }
         val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true).setConnectTimeoutMs(15000).setReadTimeoutMs(20000)
@@ -80,6 +85,23 @@ class WispPlayer(private val act: MainActivity) {
         p.setMediaItem(item, (startSec * 1000).toLong().coerceAtLeast(0))
         rate = speed.coerceIn(0.25f, 3f); p.setPlaybackSpeed(rate)
         p.prepare(); p.playWhenReady = true
+        player = p; open = true; muted = false; loop = false
+        handler.removeCallbacks(tick); handler.post(tick)
+    }
+
+    fun openVault(e: Vault.Entry) {
+        release()
+        error = null; mirror = false; canSave = false
+        audio = e.mime.startsWith("audio"); title = e.title
+        val p = ExoPlayer.Builder(act).setMediaSourceFactory(androidx.media3.exoplayer.source.DefaultMediaSourceFactory(Vault.Source.factory))
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(if (audio) C.AUDIO_CONTENT_TYPE_MUSIC else C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
+            .setHandleAudioBecomingNoisy(true).build()
+        p.addListener(object : Player.Listener {
+            override fun onPlayerError(er: PlaybackException) { error = "This saved file can't be played (${er.errorCodeName}). Unlock the vault again." }
+            override fun onVideoSizeChanged(v: VideoSize) { if (v.width > 0 && v.height > 0 && audio) audio = false }
+        })
+        p.setMediaItem(MediaItem.Builder().setUri(Vault.uri(e)).setMimeType(e.mime.ifBlank { MimeTypes.VIDEO_MP4 }).build())
+        rate = 1f; p.prepare(); p.playWhenReady = true
         player = p; open = true; muted = false; loop = false
         handler.removeCallbacks(tick); handler.post(tick)
     }
@@ -127,6 +149,7 @@ class WispPlayer(private val act: MainActivity) {
         if (mirror) { cmd("pause"); cmd("detach") }
         else if (open) send?.invoke(JSONObject().put("c", "closed").put("t", pos / 1000.0))
         release()
-        open = false; mirror = false; error = null
+        open = false; mirror = false; error = null; canSave = false
+        Vault.lock()
     }
 }

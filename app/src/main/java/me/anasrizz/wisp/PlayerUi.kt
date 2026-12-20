@@ -211,6 +211,7 @@ private fun Full(p: WispPlayer) {
                     listOf(0 to "Auto", 360 to "360p", 720 to "720p", 1080 to "1080p").forEach { (h, n) -> FilterChip(p.maxHeight == h, { p.setQuality(h) }, label = { Text(n) }) }
                 }
             }
+            if (p.canSave) AssistChip({ sheet = false; p.onSave?.invoke() }, label = { Text("Save to encrypted vault") })
             Text("Tip: double-tap sides to skip, hold for 2x, swipe the left side for brightness and the right for volume.", style = MaterialTheme.typography.bodySmall)
         }
     }

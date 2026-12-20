@@ -56,6 +56,16 @@ class MainActivity : ComponentActivity() {
     private var blockerReady = false
     private var queued: String? = null
     private var tor = false
+    // Vault: the screen-lock prompt is a separate system screen, so leaving to it must not wipe or close Wisp.
+    private var keepAlive = false
+    private var afterAuth: (() -> Unit)? = null
+    private var saving: Thread? = null
+    @Volatile private var cancelSave = false
+    private val authLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
+        keepAlive = false
+        val run = afterAuth; afterAuth = null
+        if (it.resultCode == RESULT_OK) run?.invoke()
+    }
     private var netReady = false
     private lateinit var shield: ImageView
     private var trusted = ""
@@ -64,7 +74,7 @@ class MainActivity : ComponentActivity() {
     // Fail-safe, always on, no setting: after 5 minutes without touch or playback everything is wiped.
     private val idleWipe = Runnable {
         if (player.open && player.playing) { resetIdle(); return@Runnable }
-        bypass = false; wipe(); recheck(); Toast.makeText(this, "Wiped after 5 minutes of inactivity", Toast.LENGTH_LONG).show()
+        bypass = false; Vault.lock(); wipe(); recheck(); Toast.makeText(this, "Wiped after 5 minutes of inactivity", Toast.LENGTH_LONG).show()
     }
     private fun resetIdle() { idle.removeCallbacks(idleWipe); idle.postDelayed(idleWipe, 5 * 60 * 1000L) }
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean { resetIdle(); return super.dispatchTouchEvent(ev) }
@@ -87,6 +97,7 @@ class MainActivity : ComponentActivity() {
         vpnOn = readVpn()
         player = WispPlayer(this)
         player.send = { m -> runCatching { port?.postMessage(m) } }
+        player.onSave = { saveToVault() }
         // If a found stream will not play, the page's own video is shown under Wisp's controls instead.
         player.onFail = { player.close(); runCatching { port?.postMessage(JSONObject().put("c", "mirror")) } }
 
@@ -430,6 +441,77 @@ class MainActivity : ComponentActivity() {
         }.button("Cancel").show()
     }
 
+    // ---- Encrypted vault ----
+    private fun authenticate(then: () -> Unit) {
+        val km = getSystemService(android.app.KeyguardManager::class.java)
+        val intent = if (km.isDeviceSecure) km.createConfirmDeviceCredentialIntent("Wisp vault", "Confirm it is you") else null
+        if (intent == null) {
+            Sheet(this, "Screen lock needed", "The vault is protected by your phone's screen lock. Set a PIN, pattern or password in Android settings first.").button("OK").show()
+            return
+        }
+        afterAuth = then; keepAlive = true
+        authLauncher.launch(intent)
+    }
+
+    private fun saveToVault() {
+        val url = player.saveUrl; val page = player.savePage
+        if (!url.startsWith("http") || !secure()) return
+        val name = player.title
+        authenticate {
+            val writer = try { Vault.begin(this) } catch (e: Exception) {
+                Sheet(this, "Can't use the vault", "Android would not create the vault key (${e.javaClass.simpleName}). A screen lock is required.").button("OK").show(); return@authenticate
+            }
+            cancelSave = false
+            val sheet = Sheet(this, "Saving to vault", "Encrypting as it downloads. Stay in Wisp until it finishes: leaving cancels it.", false)
+            val bar = sheet.progress()
+            sheet.button("Cancel", true) { cancelSave = true }.show()
+            saving = Thread {
+                var ok = false; var why = ""
+                try {
+                    val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                    c.connectTimeout = 15000; c.readTimeout = 20000
+                    c.setRequestProperty("Referer", page)
+                    val u = Uri.parse(page); c.setRequestProperty("Origin", "${u.scheme}://${u.authority}")
+                    val mime = (c.contentType ?: "video/mp4").substringBefore(';')
+                    val total = c.contentLengthLong
+                    var done = 0L; var shown = -1
+                    c.inputStream.use { input ->
+                        val buf = ByteArray(64 * 1024)
+                        while (true) {
+                            if (cancelSave) throw InterruptedException()
+                            val n = input.read(buf); if (n < 0) break
+                            writer.write(buf, 0, n); done += n
+                            if (total > 0) { val pct = (done * 100 / total).toInt(); if (pct != shown) { shown = pct; runOnUiThread { bar.isIndeterminate = false; bar.progress = pct } } }
+                        }
+                    }
+                    writer.finish(name.ifBlank { "Saved media" }, mime); ok = true
+                } catch (e: InterruptedException) { why = "Cancelled" } catch (e: Exception) { why = e.message ?: "Download failed" }
+                if (!ok) writer.abort()
+                runOnUiThread {
+                    sheet.dismiss(); saving = null
+                    if (ok) Toast.makeText(this, "Saved to the encrypted vault", Toast.LENGTH_LONG).show()
+                    else Sheet(this, "Not saved", why).button("OK").show()
+                }
+            }.also { it.start() }
+        }
+    }
+
+    private fun openVault() = authenticate {
+        val items = try { Vault.unlock(this) } catch (e: Exception) { emptyList() }
+        val s = Sheet(this, "Encrypted vault", if (items.isEmpty()) "Nothing saved yet. While a video plays, open the player's options and choose Save to encrypted vault."
+            else "${items.size} saved. Only Wisp can play these, and only after your screen lock.")
+        items.forEach { e ->
+            s.button("${e.title}  (${android.text.format.Formatter.formatShortFileSize(this, e.size)})") {
+                Sheet(this, e.title)
+                    .button("Play") { player.openVault(e) }
+                    .button("Delete") { Vault.delete(e); Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show() }
+                    .button("Close").show()
+            }
+        }
+        if (items.isNotEmpty()) s.button("Delete everything in the vault") { Vault.deleteAll(this); Toast.makeText(this, "Vault emptied", Toast.LENGTH_SHORT).show() }
+        s.button("Close").show()
+    }
+
     private fun siteOf(url: String): String {
         val host = Uri.parse(url).host ?: return ""
         val parts = host.split('.')
@@ -468,7 +550,8 @@ class MainActivity : ComponentActivity() {
         val secure = prefs.getBoolean("secure", true)
         val desktop = session.settings.userAgentMode == GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
         val script = session.settings.allowJavascript
-        Sheet(this, "Wisp ${BuildConfig.VERSION_NAME}", "${status.text}\nuBlock Origin: $blocker\nMedia: Wisp player\nDNS: encrypted (DoH), HTTPS only\nCookies: blocked\nDownloads: off\nHistory: none")
+        Sheet(this, "Wisp ${BuildConfig.VERSION_NAME}", "${status.text}\nuBlock Origin: $blocker\nMedia: Wisp player\nDNS: encrypted (DoH), HTTPS only\nCookies: blocked\nPage downloads: off\nHistory: none")
+            .button("Encrypted vault") { openVault() }
             .button("Connection and VPN") { protectSheet() }
             .button("Clear everything now") { wipe() }
             .button("Desktop site: ${if (desktop) "On" else "Off"}") {
@@ -483,7 +566,7 @@ class MainActivity : ComponentActivity() {
             .button("Check for update") { Updates.check(this, true) }
             .button("Check on start: ${if (auto) "On" else "Off"}") { prefs.edit().putBoolean("auto", !auto).apply() }
             .button("About and privacy") {
-                Sheet(this, "About Wisp", "Wisp keeps nothing: no cookies, no history, no downloads, no accounts, no analytics. " +
+                Sheet(this, "About Wisp", "Wisp keeps nothing: no cookies, no history, no page downloads, no accounts, no analytics. The only thing it can keep is media you choose to save in the encrypted vault. " +
                     "Everything is erased when you leave the app and when it starts.\n\n" +
                     "The only thing it contacts besides the sites you visit is GitHub, to look for updates " +
                     "(you can turn that off). Website names are looked up over encrypted DNS and pages load over HTTPS only, so your network cannot read what you visit or search, only which servers you connect to. Sites still see your IP address, so this is not a VPN: use a VPN as well if you need to hide it.\n\n" +
@@ -497,8 +580,8 @@ class MainActivity : ComponentActivity() {
 
     // Leaving the app wipes it, so nothing is left in the background.
     override fun onStop() {
-        if (!isChangingConfigurations) {
-            bypass = false; idle.removeCallbacks(idleWipe)
+        if (!isChangingConfigurations && !keepAlive) {
+            cancelSave = true; Vault.lock(); bypass = false; idle.removeCallbacks(idleWipe)
             session.setActive(false); wipe()
             // Nothing keeps running once you leave: the app closes itself.
             finishAndRemoveTask()

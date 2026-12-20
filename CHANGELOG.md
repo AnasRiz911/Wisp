@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.0 (2026-12-20)
+- Optional encrypted vault: save a playing video or audio file from the player's options. Each file gets its own AES-256 key protected by a hardware-backed Android Keystore key that needs your screen lock. Files play only inside Wisp, straight from the encrypted file with no decrypted copy on disk. Not erased by the normal wipe; delete from the vault or uninstall.
+
 ## 1.4.2 (2026-12-19)
 - No media cache on disk: video and music buffer in memory only and are gone when the player closes. All temporary folders are still emptied on start, on leaving and on every wipe.
 
