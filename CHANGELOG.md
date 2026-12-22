@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0 (2026-12-22)
+- Vault: every saved file now shows a preview picture, its name, size, length and resolution. Tap one for a larger preview with Play and Delete. Sort by name, size or newest, and long-press to select several and delete them together. Previews are drawn from the encrypted file in memory only, never saved, and forgotten when the vault locks.
+- Saving to the vault now shows a live panel: percent, a progress bar, amount downloaded, speed, time left and time spent. When it finishes, Wisp tells you the size, time and average speed.
+
 ## 1.5.0 (2026-12-20)
 - Optional encrypted vault: save a playing video or audio file from the player's options. Each file gets its own AES-256 key protected by a hardware-backed Android Keystore key that needs your screen lock. Files play only inside Wisp, straight from the encrypted file with no decrypted copy on disk. Not erased by the normal wipe; delete from the vault or uninstall.
 

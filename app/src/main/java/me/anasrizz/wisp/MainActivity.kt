@@ -463,10 +463,13 @@ class MainActivity : ComponentActivity() {
             }
             cancelSave = false
             val sheet = Sheet(this, "Saving to vault", "Encrypting as it downloads. Stay in Wisp until it finishes: leaving cancels it.", false)
-            val bar = sheet.progress()
+            val label = name.ifBlank { "Saved media" }
+            val panel = Transfer(this, label)
+            sheet.add(panel.view)
             sheet.button("Cancel", true) { cancelSave = true }.show()
             saving = Thread {
-                var ok = false; var why = ""
+                var ok = false; var why = ""; var summary = "Saved to the encrypted vault"
+                val t0 = System.nanoTime()
                 try {
                     val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
                     c.connectTimeout = 15000; c.readTimeout = 20000
@@ -474,22 +477,32 @@ class MainActivity : ComponentActivity() {
                     val u = Uri.parse(page); c.setRequestProperty("Origin", "${u.scheme}://${u.authority}")
                     val mime = (c.contentType ?: "video/mp4").substringBefore(';')
                     val total = c.contentLengthLong
-                    var done = 0L; var shown = -1
+                    var done = 0L; var lastUi = 0L; var lastT = t0; var lastDone = 0L; var speed = 0.0
                     c.inputStream.use { input ->
                         val buf = ByteArray(64 * 1024)
                         while (true) {
                             if (cancelSave) throw InterruptedException()
                             val n = input.read(buf); if (n < 0) break
                             writer.write(buf, 0, n); done += n
-                            if (total > 0) { val pct = (done * 100 / total).toInt(); if (pct != shown) { shown = pct; runOnUiThread { bar.isIndeterminate = false; bar.progress = pct } } }
+                            val now = System.nanoTime()
+                            if (now - lastUi > 250_000_000L) {
+                                val inst = (done - lastDone) / ((now - lastT) / 1e9)
+                                speed = if (speed == 0.0) inst else speed * 0.7 + inst * 0.3
+                                lastT = now; lastDone = done; lastUi = now
+                                val eta = if (total > 0 && speed > 1) ((total - done) / speed).toLong() else -1L
+                                val d = done; val sp = speed; val el = (now - t0) / 1_000_000_000L
+                                runOnUiThread { panel.update(d, total, sp, eta, el) }
+                            }
                         }
                     }
-                    writer.finish(name.ifBlank { "Saved media" }, mime); ok = true
+                    writer.finish(label, mime); ok = true
+                    val secs = maxOf(1.0, (System.nanoTime() - t0) / 1e9)
+                    summary = "Saved ${android.text.format.Formatter.formatShortFileSize(this, done)} to the vault in ${VaultUi.time((secs * 1000).toLong())} (average ${android.text.format.Formatter.formatShortFileSize(this, (done / secs).toLong())}/s)"
                 } catch (e: InterruptedException) { why = "Cancelled" } catch (e: Exception) { why = e.message ?: "Download failed" }
                 if (!ok) writer.abort()
                 runOnUiThread {
                     sheet.dismiss(); saving = null
-                    if (ok) Toast.makeText(this, "Saved to the encrypted vault", Toast.LENGTH_LONG).show()
+                    if (ok) Toast.makeText(this, summary, Toast.LENGTH_LONG).show()
                     else Sheet(this, "Not saved", why).button("OK").show()
                 }
             }.also { it.start() }
@@ -498,18 +511,7 @@ class MainActivity : ComponentActivity() {
 
     private fun openVault() = authenticate {
         val items = try { Vault.unlock(this) } catch (e: Exception) { emptyList() }
-        val s = Sheet(this, "Encrypted vault", if (items.isEmpty()) "Nothing saved yet. While a video plays, open the player's options and choose Save to encrypted vault."
-            else "${items.size} saved. Only Wisp can play these, and only after your screen lock.")
-        items.forEach { e ->
-            s.button("${e.title}  (${android.text.format.Formatter.formatShortFileSize(this, e.size)})") {
-                Sheet(this, e.title)
-                    .button("Play") { player.openVault(e) }
-                    .button("Delete") { Vault.delete(e); Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show() }
-                    .button("Close").show()
-            }
-        }
-        if (items.isNotEmpty()) s.button("Delete everything in the vault") { Vault.deleteAll(this); Toast.makeText(this, "Vault emptied", Toast.LENGTH_SHORT).show() }
-        s.button("Close").show()
+        VaultUi.show(this, items) { e -> player.openVault(e) }
     }
 
     private fun siteOf(url: String): String {

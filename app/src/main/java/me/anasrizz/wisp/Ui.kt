@@ -27,6 +27,8 @@ object Ui {
         ON_ACCENT = context.getColor(android.R.color.system_accent1_800)
     }
 
+    fun dp(context: Context, v: Int) = (v * context.resources.displayMetrics.density).toInt()
+
     fun round(color: Int, radius: Float = 72f) = GradientDrawable().apply { setColor(color); cornerRadius = radius }
 
     fun field(edit: EditText) = edit.apply {

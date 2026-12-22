@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.text.InputType
 import android.view.Gravity
+import android.view.View
 import android.view.Window
 import android.widget.*
 
@@ -32,6 +33,9 @@ class Sheet(activity: Activity, title: String, message: String = "", cancelable:
     }
 
     fun message(text: String) { body.text = text }
+    fun add(v: View) = apply { box.addView(v) }
+    fun addTop(v: View) = apply { box.addView(v, 1) }
+    fun onDismiss(run: () -> Unit) = apply { dialog.setOnDismissListener { run() } }
     fun progress() = ProgressBar(owner, null, android.R.attr.progressBarStyleHorizontal).also {
         it.isIndeterminate = true
         box.addView(it)

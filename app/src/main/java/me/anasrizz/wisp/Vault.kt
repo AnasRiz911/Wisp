@@ -1,6 +1,9 @@
 package me.anasrizz.wisp
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.media.MediaDataSource
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -38,10 +41,15 @@ object Vault {
 
     private val unlocked = HashMap<String, Entry>()
 
+    /** Preview picture and details of a saved file. Kept in memory only and forgotten when the vault locks. */
+    class Info(val thumb: Bitmap?, val durationMs: Long, val width: Int, val height: Int)
+    private val infos = java.util.concurrent.ConcurrentHashMap<String, Info>()
+    fun info(id: String): Info? = infos[id]
+
     fun dir(context: Context) = File(context.filesDir, "vault").apply { mkdirs() }
 
     /** Forgets every key. Called whenever the app is left, wiped or idle. */
-    fun lock() { unlocked.clear() }
+    fun lock() { unlocked.clear(); infos.clear() }
 
     fun entry(id: String) = unlocked[id]
 
@@ -123,9 +131,70 @@ object Vault {
         return unlocked.values.sortedBy { it.title.lowercase() }
     }
 
-    fun delete(e: Entry) { unlocked.remove(e.id); e.file.delete() }
-    fun deleteAll(context: Context) { unlocked.clear(); dir(context).listFiles()?.forEach { it.delete() } }
+    fun delete(e: Entry) { unlocked.remove(e.id); infos.remove(e.id); e.file.delete() }
+    fun deleteAll(context: Context) { unlocked.clear(); infos.clear(); dir(context).listFiles()?.forEach { it.delete() } }
     fun uri(e: Entry): Uri = Uri.parse("wispvault://${e.id}")
+
+    private fun chunkAt(en: Entry, raf: RandomAccessFile, index: Int): ByteArray {
+        val start = HEADER + index.toLong() * (CHUNK + TAG)
+        val plainLen = minOf(CHUNK.toLong(), en.size - index.toLong() * CHUNK).toInt()
+        val enc = ByteArray(plainLen + TAG)
+        raf.seek(start); raf.readFully(enc)
+        return aes(Cipher.DECRYPT_MODE, en.key, iv(en.prefix, index)).doFinal(enc)
+    }
+
+    /** Lets Android read a frame and the length straight from the encrypted file. Decrypts in memory only. */
+    private class Reader(private val en: Entry) : MediaDataSource() {
+        private val raf = RandomAccessFile(en.file, "r")
+        private var cached = -1
+        private var plain = ByteArray(0)
+
+        @Synchronized override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int {
+            if (position >= en.size) return -1
+            var pos = position; var o = offset
+            var left = minOf(size.toLong(), en.size - position).toInt(); var got = 0
+            while (left > 0) {
+                val index = (pos / CHUNK).toInt()
+                if (index != cached) { plain = chunkAt(en, raf, index); cached = index }
+                val inChunk = (pos % CHUNK).toInt()
+                val n = minOf(left, plain.size - inChunk)
+                System.arraycopy(plain, inChunk, buffer, o, n)
+                pos += n; o += n; left -= n; got += n
+            }
+            return got
+        }
+        override fun getSize() = en.size
+        override fun close() { runCatching { raf.close() }; plain = ByteArray(0); cached = -1 }
+    }
+
+    /** Preview picture, length and resolution. Slow, so call it off the main thread. */
+    fun loadInfo(e: Entry): Info {
+        infos[e.id]?.let { return it }
+        val r = MediaMetadataRetriever()
+        val src = Reader(e)
+        var info = Info(null, 0, 0, 0)
+        try {
+            r.setDataSource(src)
+            fun meta(k: Int) = r.extractMetadata(k)?.toLongOrNull() ?: 0L
+            val dur = meta(MediaMetadataRetriever.METADATA_KEY_DURATION)
+            var w = meta(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH).toInt()
+            var h = meta(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT).toInt()
+            val rot = meta(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION).toInt()
+            if (rot == 90 || rot == 270) { val t = w; w = h; h = t }
+            var bmp: Bitmap? = null
+            if (w > 0) {
+                bmp = r.getFrameAtTime(minOf(dur / 8, 5000L) * 1000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                    ?: r.getFrameAtTime(0)
+                if (bmp != null && bmp.width > 480) bmp = Bitmap.createScaledBitmap(bmp, 480, maxOf(1, bmp.height * 480 / bmp.width), true)
+            }
+            info = Info(bmp, dur, w, h)
+        } catch (e: Exception) {
+        } finally {
+            runCatching { r.release() }; src.close()
+        }
+        infos[e.id] = info
+        return info
+    }
 
     /** Reads and decrypts on demand, so nothing decrypted is ever written to disk. */
     class Source : BaseDataSource(false) {
@@ -153,13 +222,7 @@ object Vault {
             if (left <= 0) return C.RESULT_END_OF_INPUT
             val en = e!!
             val index = (pos / CHUNK).toInt()
-            if (index != cached) {
-                val start = HEADER + index.toLong() * (CHUNK + TAG)
-                val plainLen = minOf(CHUNK.toLong(), en.size - index.toLong() * CHUNK).toInt()
-                val enc = ByteArray(plainLen + TAG)
-                raf!!.seek(start); raf!!.readFully(enc)
-                plain = aes(Cipher.DECRYPT_MODE, en.key, iv(en.prefix, index)).doFinal(enc); cached = index
-            }
+            if (index != cached) { plain = chunkAt(en, raf!!, index); cached = index }
             val inChunk = (pos % CHUNK).toInt()
             val n = minOf(len.toLong(), left, (plain.size - inChunk).toLong()).toInt()
             System.arraycopy(plain, inChunk, b, off, n)
