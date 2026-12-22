@@ -60,6 +60,14 @@ class MainActivity : ComponentActivity() {
     private var keepAlive = false
     private var afterAuth: (() -> Unit)? = null
     private var saving: Thread? = null
+    // Download indicator: 0 none, 1 full panel, 2 small floating pill, 3 hidden (download keeps going).
+    private lateinit var overlay: FrameLayout
+    private var dl: Transfer? = null
+    private var dlSheet: Sheet? = null
+    private var dlPill: LinearLayout? = null
+    private var dlPillText: TextView? = null
+    private var dlPillBar: ProgressBar? = null
+    private var dlMode = 0
     @Volatile private var cancelSave = false
     private val authLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
         keepAlive = false
@@ -148,10 +156,11 @@ class MainActivity : ComponentActivity() {
             addView(page, LinearLayout.LayoutParams(-1, 0, 1f))
             addView(toolbar, LinearLayout.LayoutParams(-1, -2).apply { setMargins(24, 8, 24, 16) })
         }
-        setContentView(FrameLayout(this).apply {
+        overlay = FrameLayout(this).apply {
             addView(root, FrameLayout.LayoutParams(-1, -1))
             addView(ComposeView(context).apply { setContent { PlayerHost(player) } }, FrameLayout.LayoutParams(-1, -1))
-        })
+        }
+        setContentView(overlay)
 
         session = buildSession()
         session.open(rt)
@@ -462,11 +471,9 @@ class MainActivity : ComponentActivity() {
                 Sheet(this, "Can't use the vault", "Android would not create the vault key (${e.javaClass.simpleName}). A screen lock is required.").button("OK").show(); return@authenticate
             }
             cancelSave = false
-            val sheet = Sheet(this, "Saving to vault", "Encrypting as it downloads. Stay in Wisp until it finishes: leaving cancels it.", false)
             val label = name.ifBlank { "Saved media" }
             val panel = Transfer(this, label)
-            sheet.add(panel.view)
-            sheet.button("Cancel", true) { cancelSave = true }.show()
+            dl = panel; showFull()
             saving = Thread {
                 var ok = false; var why = ""; var summary = "Saved to the encrypted vault"
                 val t0 = System.nanoTime()
@@ -491,7 +498,7 @@ class MainActivity : ComponentActivity() {
                                 lastT = now; lastDone = done; lastUi = now
                                 val eta = if (total > 0 && speed > 1) ((total - done) / speed).toLong() else -1L
                                 val d = done; val sp = speed; val el = (now - t0) / 1_000_000_000L
-                                runOnUiThread { panel.update(d, total, sp, eta, el) }
+                                runOnUiThread { panel.update(d, total, sp, eta, el); refreshPill() }
                             }
                         }
                     }
@@ -501,12 +508,69 @@ class MainActivity : ComponentActivity() {
                 } catch (e: InterruptedException) { why = "Cancelled" } catch (e: Exception) { why = e.message ?: "Download failed" }
                 if (!ok) writer.abort()
                 runOnUiThread {
-                    sheet.dismiss(); saving = null
+                    saving = null; endDownload()
                     if (ok) Toast.makeText(this, summary, Toast.LENGTH_LONG).show()
+                    else if (why == "Cancelled") Toast.makeText(this, "Download cancelled", Toast.LENGTH_SHORT).show()
                     else Sheet(this, "Not saved", why).button("OK").show()
                 }
             }.also { it.start() }
         }
+    }
+
+    /** Full download panel. Back or Keep watching turns it into the small pill so the video can keep playing. */
+    private fun showFull() {
+        val t = dl ?: return
+        dlPill?.visibility = View.GONE; t.detach()
+        val s = Sheet(this, "Saving to vault", "Encrypting as it downloads. Tap Keep watching and the video keeps playing while this continues. Leaving Wisp cancels it.", true)
+        s.add(t.view)
+        s.button("Keep watching", false) { dlMode = 2; s.dismiss(); showMini() }
+        s.button("Hide indicator", false) {
+            dlMode = 3; s.dismiss()
+            Toast.makeText(this, "Download continues. Menu > Download progress shows it again.", Toast.LENGTH_LONG).show()
+        }
+        s.button("Cancel download", false) { cancelSave = true; dlMode = 0; s.dismiss() }
+        s.onDismiss { if (dlMode == 1 && dl != null) { dlMode = 2; showMini() } }
+        dlSheet = s; dlMode = 1; s.show()
+    }
+
+    private fun showMini() {
+        if (dl == null) return
+        val p = dlPill ?: LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = Ui.round(Ui.CARD, 48f); elevation = 16f
+            setPadding(Ui.dp(context, 14), Ui.dp(context, 10), Ui.dp(context, 14), Ui.dp(context, 10))
+            val txt = TextView(context).apply { textSize = 12f; setTextColor(Color.WHITE); maxLines = 1 }
+            val bar = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
+                max = 1000; isIndeterminate = true
+                progressTintList = android.content.res.ColorStateList.valueOf(Ui.ACCENT)
+                progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Ui.TONAL)
+                indeterminateTintList = android.content.res.ColorStateList.valueOf(Ui.ACCENT)
+            }
+            addView(txt); addView(bar, LinearLayout.LayoutParams(-1, Ui.dp(context, 5)).apply { topMargin = Ui.dp(context, 6) })
+            dlPillText = txt; dlPillBar = bar
+            setOnClickListener { showFull() }
+            setOnLongClickListener {
+                dlMode = 3; visibility = View.GONE
+                Toast.makeText(context, "Indicator hidden. Menu > Download progress shows it again.", Toast.LENGTH_LONG).show(); true
+            }
+            overlay.addView(this, FrameLayout.LayoutParams(Ui.dp(context, 200), -2, Gravity.TOP or Gravity.END).apply { setMargins(0, Ui.dp(context, 56), Ui.dp(context, 12), 0) })
+            dlPill = this
+        }
+        p.visibility = View.VISIBLE; p.bringToFront(); refreshPill()
+    }
+
+    private fun refreshPill() {
+        val t = dl ?: return
+        if (dlMode != 2) return
+        dlPillText?.text = "⬇ " + t.line
+        dlPillBar?.let { if (t.permille >= 0) { it.isIndeterminate = false; it.progress = t.permille } else it.isIndeterminate = true }
+    }
+
+    private fun endDownload() {
+        dlMode = 0
+        dlSheet?.dismiss(); dlSheet = null
+        dlPill?.visibility = View.GONE
+        dl = null
     }
 
     private fun openVault() = authenticate {
@@ -554,6 +618,7 @@ class MainActivity : ComponentActivity() {
         val script = session.settings.allowJavascript
         Sheet(this, "Wisp ${BuildConfig.VERSION_NAME}", "${status.text}\nuBlock Origin: $blocker\nMedia: Wisp player\nDNS: encrypted (DoH), HTTPS only\nCookies: blocked\nPage downloads: off\nHistory: none")
             .button("Encrypted vault") { openVault() }
+            .apply { if (dl != null) button("Download progress") { showFull() } }
             .button("Connection and VPN") { protectSheet() }
             .button("Clear everything now") { wipe() }
             .button("Desktop site: ${if (desktop) "On" else "Off"}") {

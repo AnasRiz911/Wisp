@@ -1,9 +1,8 @@
 # Changelog
 
-## 1.6.0 (2026-12-22)
-- Vault: every saved video now shows a preview picture, its name, size, length and resolution, with a sort bar (Name, Size, Newest). Tap one for a large preview and details, long-press to select several and delete them together. Previews are made by decrypting in memory only and are forgotten when the vault locks; nothing decrypted is ever written to disk.
-- Saving to the vault now shows a live panel: percent, a progress bar, how much of the total is done, download speed, time left and time spent.
-- Keep watching while it downloads: Minimize (or Back) turns the panel into a small floating indicator, so the video keeps playing. Tap the indicator to open the panel again, long-press it or choose Hide indicator to hide it (the download continues; Menu > Download progress brings it back).
+## 1.7.0 (2026-12-22)
+- Keep watching while a video saves to the vault: Keep watching (or Back) shrinks the download panel into a small floating indicator showing percent, speed and time left, and the video keeps playing. Tap the indicator to open the full panel again.
+- Hide the indicator completely with Hide indicator (or by long-pressing the small one). The download carries on, and Menu > Download progress brings it back. Normally the indicator is shown.
 
 ## 1.6.0 (2026-12-22)
 - Vault: every saved file now shows a preview picture, its name, size, length and resolution. Tap one for a larger preview with Play and Delete. Sort by name, size or newest, and long-press to select several and delete them together. Previews are drawn from the encrypted file in memory only, never saved, and forgotten when the vault locks.

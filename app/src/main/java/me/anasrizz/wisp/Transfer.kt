@@ -42,6 +42,14 @@ class Transfer(private val a: Activity, name: String) {
         update(0, -1, 0.0, -1, 0)
     }
 
+    /** One-line summary and bar position (0..1000, or -1 when the size is unknown) for the small floating indicator. */
+    var line = "starting…"
+        private set
+    var permille = -1
+        private set
+
+    fun detach() { (view.parent as? android.view.ViewGroup)?.removeView(view) }
+
     private fun text(size: Float, color: Int) = TextView(a).apply { textSize = size; setTextColor(color) }
     private fun f(v: Long) = Formatter.formatShortFileSize(a, v)
 
@@ -55,5 +63,8 @@ class Transfer(private val a: Activity, name: String) {
         speed.text = "⚡ " + (if (bytesPerSec > 1) f(bytesPerSec.toLong()) + "/s" else "starting…")
         left.text = if (etaSec >= 0) "⏱ ${VaultUi.time(etaSec * 1000)} left" else "⏱ ${VaultUi.time(elapsedSec * 1000)} so far"
         foot.text = "Elapsed ${VaultUi.time(elapsedSec * 1000)} · encrypted with AES-256 as it downloads"
+        permille = if (total > 0) (done * 1000 / total).toInt().coerceIn(0, 1000) else -1
+        line = listOfNotNull(if (total > 0) "${(done * 100 / total).coerceIn(0, 100)}%" else f(done),
+            if (bytesPerSec > 1) f(bytesPerSec.toLong()) + "/s" else null, if (etaSec >= 0) VaultUi.time(etaSec * 1000) + " left" else null).joinToString(" · ")
     }
 }

@@ -41,7 +41,7 @@ object Ui {
 
     /** Solid accent for the main action, tonal for everything else. */
     fun button(context: Context, label: String, run: () -> Unit) = Button(context).apply {
-        val primary = label in listOf("Update now", "Go", "Clear everything now")
+        val primary = label in listOf("Update now", "Go", "Clear everything now", "Keep watching")
         text = label
         isAllCaps = false
         textSize = 16f
