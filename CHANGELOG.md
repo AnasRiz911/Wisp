@@ -1,6 +1,11 @@
 # Changelog
 
 ## 1.6.0 (2026-12-22)
+- Vault: every saved video now shows a preview picture, its name, size, length and resolution, with a sort bar (Name, Size, Newest). Tap one for a large preview and details, long-press to select several and delete them together. Previews are made by decrypting in memory only and are forgotten when the vault locks; nothing decrypted is ever written to disk.
+- Saving to the vault now shows a live panel: percent, a progress bar, how much of the total is done, download speed, time left and time spent.
+- Keep watching while it downloads: Minimize (or Back) turns the panel into a small floating indicator, so the video keeps playing. Tap the indicator to open the panel again, long-press it or choose Hide indicator to hide it (the download continues; Menu > Download progress brings it back).
+
+## 1.6.0 (2026-12-22)
 - Vault: every saved file now shows a preview picture, its name, size, length and resolution. Tap one for a larger preview with Play and Delete. Sort by name, size or newest, and long-press to select several and delete them together. Previews are drawn from the encrypted file in memory only, never saved, and forgotten when the vault locks.
 - Saving to the vault now shows a live panel: percent, a progress bar, amount downloaded, speed, time left and time spent. When it finishes, Wisp tells you the size, time and average speed.
 
