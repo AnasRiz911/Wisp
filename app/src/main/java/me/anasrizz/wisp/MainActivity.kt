@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
     private var afterAuth: (() -> Unit)? = null
     private var saving: Thread? = null
     // Download indicator: 0 none, 1 full panel, 2 small floating pill, 3 hidden (download keeps going).
-    private lateinit var overlay: FrameLayout
+    private lateinit var rootFrame: FrameLayout
     private var dl: Transfer? = null
     private var dlSheet: Sheet? = null
     private var dlPill: LinearLayout? = null
@@ -156,11 +156,11 @@ class MainActivity : ComponentActivity() {
             addView(page, LinearLayout.LayoutParams(-1, 0, 1f))
             addView(toolbar, LinearLayout.LayoutParams(-1, -2).apply { setMargins(24, 8, 24, 16) })
         }
-        overlay = FrameLayout(this).apply {
+        rootFrame = FrameLayout(this).apply {
             addView(root, FrameLayout.LayoutParams(-1, -1))
             addView(ComposeView(context).apply { setContent { PlayerHost(player) } }, FrameLayout.LayoutParams(-1, -1))
         }
-        setContentView(overlay)
+        setContentView(rootFrame)
 
         session = buildSession()
         session.open(rt)
@@ -553,7 +553,7 @@ class MainActivity : ComponentActivity() {
                 dlMode = 3; visibility = View.GONE
                 Toast.makeText(context, "Indicator hidden. Menu > Download progress shows it again.", Toast.LENGTH_LONG).show(); true
             }
-            overlay.addView(this, FrameLayout.LayoutParams(Ui.dp(context, 200), -2, Gravity.TOP or Gravity.END).apply { setMargins(0, Ui.dp(context, 56), Ui.dp(context, 12), 0) })
+            rootFrame.addView(this, FrameLayout.LayoutParams(Ui.dp(context, 200), -2, Gravity.TOP or Gravity.END).apply { setMargins(0, Ui.dp(context, 56), Ui.dp(context, 12), 0) })
             dlPill = this
         }
         p.visibility = View.VISIBLE; p.bringToFront(); refreshPill()
