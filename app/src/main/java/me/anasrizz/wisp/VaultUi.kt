@@ -72,7 +72,7 @@ object VaultUi {
             val total = items.sumOf { it.size }
             sheet = Sheet(a, "Encrypted vault", if (items.isEmpty())
                 "Nothing saved yet. While a video plays, open the player's options and choose Save to encrypted vault."
-            else "${items.size} saved · ${size(a, total)}. Tap one to preview it. Long-press to select several. Only Wisp can play these, and only after your screen lock.")
+            else "${items.size} saved · ${size(a, total)} of ${size(a, items.sumOf { it.disk })} stored on disk (${size(a, runCatching { android.os.StatFs(a.filesDir.path).availableBytes }.getOrDefault(0L))} free). Tap one to preview it. Long-press to select several. Only Wisp can play these, and only after your screen lock.")
             if (items.isNotEmpty()) {
                 sheet.add(chipRow); chips()
                 sheet.add(list)
@@ -136,6 +136,7 @@ object VaultUi {
             col.addView(TextView(a).apply { text = e.title; textSize = 15f; setTextColor(Color.WHITE); maxLines = 2; ellipsize = TextUtils.TruncateAt.END })
             val sub = TextView(a).apply { text = label(a, e, info); textSize = 12f; setTextColor(Color.LTGRAY); setPadding(0, Ui.dp(a, 4), 0, 0) }
             subs[e.id] = sub; col.addView(sub)
+            if (e.page.isNotEmpty()) col.addView(TextView(a).apply { text = e.page; textSize = 11f; setTextColor(Ui.ACCENT); maxLines = 1; ellipsize = TextUtils.TruncateAt.END })
             r.addView(th.frame); r.addView(col)
             if (selecting) r.addView(TextView(a).apply {
                 text = if (picked.contains(e.id)) "☑" else "☐"; textSize = 26f; setTextColor(Ui.ACCENT)
@@ -166,6 +167,8 @@ object VaultUi {
             if (i != null && i.width > 0) lines.add("Resolution: ${i.width}×${i.height}")
             if (e.mime.isNotBlank()) lines.add("Type: ${e.mime}")
             lines.add("Saved: ${date(e)}")
+            lines.add("Stored on disk: ${size(a, e.disk)} (encrypted)")
+            if (e.page.isNotEmpty()) lines.add("Source: ${e.page}")
             return lines.joinToString("\n") + "\n\nEncrypted with its own AES-256 key. Never stored decrypted."
         }
 
@@ -183,6 +186,10 @@ object VaultUi {
             d.addTop(th.frame)
             d.onDismiss { if (reopen) show(a, items, play) }
             d.button("Play", false) { reopen = false; d.dismiss(); play(e) }
+            if (e.page.isNotEmpty()) d.button("Copy source link", false) {
+                a.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Source", e.page))
+                Toast.makeText(a, "Link copied", Toast.LENGTH_SHORT).show()
+            }
             d.button("Delete", false) {
                 reopen = false; d.dismiss()
                 Sheet(a, "Delete this video?", "\"${e.title}\" will be permanently removed from the vault.")

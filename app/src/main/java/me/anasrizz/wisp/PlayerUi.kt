@@ -27,11 +27,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.ui.AspectRatioFrameLayout
-import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.sin
@@ -150,13 +150,31 @@ private fun Full(p: WispPlayer) {
             }
         }
         if (!p.mirror) AndroidView({ c ->
-            PlayerView(c).apply { useController = false; setShutterBackgroundColor(android.graphics.Color.BLACK) }
-        }, Modifier.fillMaxSize(), update = {
-            it.player = p.player
-            it.resizeMode = when (p.fit) { 1 -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM; 2 -> AspectRatioFrameLayout.RESIZE_MODE_FILL; else -> AspectRatioFrameLayout.RESIZE_MODE_FIT }
+            val frame = AspectRatioFrameLayout(c)
+            val tv = android.view.TextureView(c)
+            frame.addView(tv, android.view.ViewGroup.LayoutParams(-1, -1))
+            android.widget.FrameLayout(c).apply {
+                setBackgroundColor(android.graphics.Color.BLACK)
+                addView(frame, android.widget.FrameLayout.LayoutParams(-1, -1, android.view.Gravity.CENTER))
+                tag = frame to tv
+            }
+        }, Modifier.fillMaxSize(), update = { root ->
+            @Suppress("UNCHECKED_CAST") val (frame, tv) = root.tag as Pair<AspectRatioFrameLayout, android.view.TextureView>
+            if (p.texture !== tv) { p.texture = tv }
+            if (p.player != null) p.player?.setVideoTextureView(tv)
+            if (p.aspect > 0f) frame.setAspectRatio(p.aspect)
+            frame.resizeMode = when (p.fit) { 1 -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM; 2 -> AspectRatioFrameLayout.RESIZE_MODE_FILL; else -> AspectRatioFrameLayout.RESIZE_MODE_FIT }
         })
         if (p.buffering || (p.player == null && p.error == null)) LoadingIndicator(Modifier.align(Alignment.Center).size(64.dp))
-        p.error?.let { Text(it, Modifier.align(Alignment.Center).padding(32.dp), color = Color.White) }
+        p.error?.let { msg ->
+            Column(Modifier.align(Alignment.Center).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(msg, color = Color.White, textAlign = TextAlign.Center)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilledTonalButton({ p.onUseSite?.invoke() }) { Text("Use the site's player") }
+                    TextButton({ p.close() }) { Text("Close") }
+                }
+            }
+        }
         hud?.let { Surface(Modifier.align(Alignment.TopCenter).padding(top = 80.dp), shape = CircleShape, color = Color(0xCC000000)) { Text(it, Modifier.padding(horizontal = 20.dp, vertical = 10.dp), color = Color.White) } }
         if (boost) Surface(Modifier.align(Alignment.TopCenter).padding(top = 24.dp), shape = CircleShape, color = MaterialTheme.colorScheme.primary) { Text("2x", Modifier.padding(horizontal = 16.dp, vertical = 6.dp), color = MaterialTheme.colorScheme.onPrimary) }
 
@@ -211,7 +229,10 @@ private fun Full(p: WispPlayer) {
                     listOf(0 to "Auto", 360 to "360p", 720 to "720p", 1080 to "1080p").forEach { (h, n) -> FilterChip(p.maxHeight == h, { p.setQuality(h) }, label = { Text(n) }) }
                 }
             }
-            if (p.canSave) AssistChip({ sheet = false; p.onSave?.invoke() }, label = { Text("Save to encrypted vault") })
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (p.canSave) AssistChip({ sheet = false; p.onSave?.invoke() }, label = { Text("Save to encrypted vault") })
+                if (p.onUseSite != null && (p.mirror || p.player != null) && p.title.isNotEmpty() && !p.fromVault) AssistChip({ sheet = false; p.onUseSite?.invoke() }, label = { Text("Use the site's player") })
+            }
             Text("Tip: double-tap sides to skip, hold for 2x, swipe the left side for brightness and the right for volume.", style = MaterialTheme.typography.bodySmall)
         }
     }

@@ -16,6 +16,7 @@
       rate: v.playbackRate, muted: v.muted, vol: v.volume, loop: v.loop, wait: v.readyState < 3 && !v.paused }, extra || {}));
   }
   let saved = null, st = null, lastV = null, coverTimer = null;
+  let skip = false, fights = [];   // skip: this site keeps its own player
   function cover(v, on) {
     if (on && !saved) {
       saved = { css: v.getAttribute("style"), ctl: v.controls };
@@ -42,13 +43,27 @@
   }
   document.addEventListener("play", (e) => {
     const v = e.target;
-    if (!(v instanceof HTMLMediaElement) || tiny(v)) return;
-    if (v.__wisp) { v.pause(); return; }
+    if (!(v instanceof HTMLMediaElement) || tiny(v) || skip) return;
+    if (v.__wisp) {
+      // A page that keeps restarting its own video is fighting the takeover: give it its player back.
+      const now = Date.now(); fights = fights.filter((t) => now - t < 6000); fights.push(now);
+      if (fights.length > 5) { fights = []; send({ t: "fight" }); return; }
+      v.pause(); return;
+    }
     const src = v.currentSrc || v.src || "";
     if (direct(src) && !/^blob:/i.test(src)) take(v); else attach(v);
   }, true);
 
   port.onMessage.addListener((m) => {
+    if (m.c === "skip" || m.c === "unskip") {
+      skip = m.c === "skip";
+      if (skip) {
+        clearTimeout(coverTimer); clearInterval(timer);
+        if (active) { cover(active, false); active = null; }
+        document.querySelectorAll("video,audio").forEach((x) => { if (x.__wisp) { x.__wisp = false; x.play().catch(() => {}); } });
+      }
+      return;
+    }
     const forget = () => { document.querySelectorAll("video,audio").forEach((x) => { if (x.__wisp) x.__wisp = false; }); };
     if (m.c === "closed") { document.querySelectorAll("video,audio").forEach((x) => { if (x.__wisp && isFinite(m.t)) { try { x.currentTime = m.t; } catch (e) {} } }); return; }
     if (m.c === "take") { const v = active; clearTimeout(coverTimer); if (v) { clearInterval(timer); cover(v, false); v.__wisp = true; v.pause(); lastV = v; active = null; } return; }

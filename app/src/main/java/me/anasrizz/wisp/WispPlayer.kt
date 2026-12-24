@@ -6,6 +6,8 @@ import androidx.compose.runtime.*
 import androidx.media3.common.*
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.HttpDataSource
+import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -35,6 +37,19 @@ class WispPlayer(private val act: MainActivity) {
     var error by mutableStateOf<String?>(null)
     var player by mutableStateOf<ExoPlayer?>(null)
     var send: ((JSONObject) -> Unit)? = null
+    var texture: android.view.TextureView? = null
+    var aspect by mutableFloatStateOf(0f)
+
+    /** A small picture of what is on screen now (for the vault list), or null when there is none. */
+    fun grabFrame(): ByteArray? {
+        val tv = texture ?: return null
+        if (mirror || audio || !tv.isAvailable || tv.width == 0) return null
+        val w = 480; val h = (w * tv.height / tv.width.toFloat()).toInt().coerceAtLeast(1)
+        val bmp = tv.getBitmap(w, h) ?: return null
+        val o = java.io.ByteArrayOutputStream()
+        bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 72, o)
+        return o.toByteArray()
+    }
 
     private val handler = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
@@ -54,51 +69,128 @@ class WispPlayer(private val act: MainActivity) {
 
     var onFail: (() -> Unit)? = null
     var onSave: (() -> Unit)? = null
+    var onUseSite: (() -> Unit)? = null
     var canSave by mutableStateOf(false)
-    var saveUrl = ""; var savePage = ""
+    var fromVault by mutableStateOf(false)
+    var saveOptions: List<Cand> = emptyList()
+    var savePage = ""
     private var sniffed = false
+    private var queue = ArrayList<Cand>()
+    private var gen = 0
+    private var started = false
 
-    fun openDirect(src: String, page: String, name: String, isAudio: Boolean, startSec: Double, speed: Float, hint: String = "", fromPage: Boolean = false) {
-        sniffed = fromPage
-        canSave = hint != "hls" && hint != "dash" && !src.contains(".m3u8", true) && !src.contains(".mpd", true)
-        saveUrl = src; savePage = page
-        release()
+    private fun saveable(list: List<Cand>) {
+        saveOptions = list.filter { it.kind == "hls" || it.kind == "file" }
+        canSave = saveOptions.isNotEmpty()
+    }
+
+    /** Links the page used for its own video. Tried in order; if none plays, the page's own player is shown instead. */
+    fun openSniffed(cands: List<Cand>, page: String, name: String, isAudio: Boolean, startSec: Double, speed: Float) {
+        sniffed = true; savePage = page; saveable(cands)
+        release(); fromVault = false
+        error = null; mirror = false; audio = isAudio; title = name.ifBlank { cands.firstOrNull()?.url?.substringAfterLast('/')?.substringBefore('?').orEmpty() }
+        open = true; muted = false; loop = false
+        val g = ++gen
+        // With several playlists, the one that lists every quality goes first (it also carries the sound).
+        Thread {
+            val ordered = runCatching { Hls.order(cands, page) }.getOrDefault(cands)
+            handler.post { if (g == gen && open) begin(ordered, page, startSec, speed) }
+        }.start()
+    }
+
+    /** A plain video or audio file the page played directly. */
+    fun openDirect(src: String, page: String, name: String, isAudio: Boolean, startSec: Double, speed: Float) {
+        sniffed = false; savePage = page
+        val c = Cand(src, "file", 0L, mapOf("Referer" to page))
+        saveable(listOf(c))
+        release(); fromVault = false
         error = null; mirror = false; audio = isAudio; title = name.ifBlank { src.substringAfterLast('/').substringBefore('?') }
+        open = true; muted = false; loop = false
+        begin(listOf(c), page, startSec, speed)
+    }
+
+    private fun begin(list: List<Cand>, page: String, startSec: Double, speed: Float) {
+        queue = ArrayList(list)
+        rate = speed.coerceIn(0.25f, 3f)
+        next(page, startSec)
+    }
+
+    private fun describe(e: PlaybackException): String {
+        val http = generateSequence<Throwable>(e) { it.cause }.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode
+        return when {
+            http == 401 || http == 403 -> "The site refused Wisp's player (HTTP $http)."
+            http != null -> "The site answered with an error (HTTP $http)."
+            e.errorCode in 6000..6999 -> "This video is copy-protected (DRM), so only the site's own player can show it."
+            else -> "This media can't be played (${e.errorCodeName})."
+        }
+    }
+
+    /** Starts the next link in the list, or hands over to the page's own player when there are none left. */
+    private fun next(page: String, startSec: Double, last: PlaybackException? = null) {
+        val c = queue.removeFirstOrNull()
+        if (c == null) {
+            release()
+            if (sniffed) { sniffed = false; onFail?.invoke() } else error = last?.let { describe(it) } ?: "This media can't be played."
+            return
+        }
+        release()
+        val g = ++gen; started = false
+        val ua = c.hdr["User-Agent"]
         val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true).setConnectTimeoutMs(15000).setReadTimeoutMs(20000)
-            .setDefaultRequestProperties(mapOf("Referer" to page, "Origin" to android.net.Uri.parse(page).let { u -> "${u.scheme}://${u.authority}" }))
+            .apply { if (ua != null) setUserAgent(ua) }
+        val u = android.net.Uri.parse(page)
+        val base = android.net.Uri.parse(c.url).host
+        val resolver = ResolvingDataSource.Resolver { spec ->
+            val h = HashMap<String, String>(spec.httpRequestHeaders)
+            val same = spec.uri.host == base
+            h.putIfAbsent("Referer", c.hdr["Referer"] ?: page)
+            h.putIfAbsent("Origin", c.hdr["Origin"] ?: "${u.scheme}://${u.authority}")
+            for ((k, v) in c.hdr) {
+                if (k.equals("user-agent", true) || k.equals("referer", true) || k.equals("origin", true)) continue
+                // Cookies and logins only go back to the server they came from.
+                if (!same && (k.equals("cookie", true) || k.equals("authorization", true))) continue
+                h.putIfAbsent(k, v)
+            }
+            spec.buildUpon().setHttpRequestHeaders(h).build()
+        }
         // No disk cache at all: the read-ahead buffer lives in memory only and disappears with the player.
-        val data = DefaultDataSource.Factory(act, http)
+        val data = ResolvingDataSource.Factory(DefaultDataSource.Factory(act, http), resolver)
         val load = DefaultLoadControl.Builder().setBufferDurationsMs(30_000, 120_000, 1_500, 4_000)
             .setTargetBufferBytes(64 * 1024 * 1024).setPrioritizeTimeOverSizeThresholds(false).build()
         val p = ExoPlayer.Builder(act).setMediaSourceFactory(DefaultMediaSourceFactory(data)).setLoadControl(load)
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
-                .setContentType(if (isAudio) C.AUDIO_CONTENT_TYPE_MUSIC else C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
+                .setContentType(if (audio) C.AUDIO_CONTENT_TYPE_MUSIC else C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .setHandleAudioBecomingNoisy(true).build()
         p.addListener(object : Player.Listener {
-            override fun onPlayerError(e: PlaybackException) { if (sniffed) { sniffed = false; onFail?.invoke() } else error = "This media can't be played (${e.errorCodeName})" }
-            override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED && !loop) playing = false }
-            override fun onVideoSizeChanged(v: VideoSize) { if (v.width > 0 && v.height > 0 && audio) audio = false }
+            override fun onPlayerError(e: PlaybackException) { if (g == gen) next(page, p.currentPosition / 1000.0, e) }
+            override fun onPlaybackStateChanged(state: Int) {
+                if (state == Player.STATE_READY) started = true
+                if (state == Player.STATE_ENDED && !loop) playing = false
+            }
+            override fun onVideoSizeChanged(v: VideoSize) { if (v.width > 0 && v.height > 0) { aspect = v.width * v.pixelWidthHeightRatio / v.height; if (audio) audio = false } }
         })
-        val item = MediaItem.Builder().setUri(src).apply {
-            when (hint) { "hls" -> setMimeType(MimeTypes.APPLICATION_M3U8); "dash" -> setMimeType(MimeTypes.APPLICATION_MPD) }
+        val item = MediaItem.Builder().setUri(c.url).apply {
+            when (c.kind) { "hls" -> setMimeType(MimeTypes.APPLICATION_M3U8); "dash" -> setMimeType(MimeTypes.APPLICATION_MPD) }
         }.build()
         p.setMediaItem(item, (startSec * 1000).toLong().coerceAtLeast(0))
-        rate = speed.coerceIn(0.25f, 3f); p.setPlaybackSpeed(rate)
+        p.setPlaybackSpeed(rate)
         p.prepare(); p.playWhenReady = true
-        player = p; open = true; muted = false; loop = false
+        player = p; open = true
         handler.removeCallbacks(tick); handler.post(tick)
+        // A link that never starts (blocked, expired) is given up after 20 seconds and the next one is tried.
+        handler.postDelayed({ if (g == gen && open && !started && player === p && error == null) next(page, startSec) }, 20_000)
     }
 
     fun openVault(e: Vault.Entry) {
         release()
-        error = null; mirror = false; canSave = false
+        error = null; mirror = false; canSave = false; saveOptions = emptyList(); fromVault = true
         audio = e.mime.startsWith("audio"); title = e.title
         val p = ExoPlayer.Builder(act).setMediaSourceFactory(androidx.media3.exoplayer.source.DefaultMediaSourceFactory(Vault.Source.factory))
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(if (audio) C.AUDIO_CONTENT_TYPE_MUSIC else C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .setHandleAudioBecomingNoisy(true).build()
         p.addListener(object : Player.Listener {
             override fun onPlayerError(er: PlaybackException) { error = "This saved file can't be played (${er.errorCodeName}). Unlock the vault again." }
-            override fun onVideoSizeChanged(v: VideoSize) { if (v.width > 0 && v.height > 0 && audio) audio = false }
+            override fun onVideoSizeChanged(v: VideoSize) { if (v.width > 0 && v.height > 0) { aspect = v.width * v.pixelWidthHeightRatio / v.height; if (audio) audio = false } }
         })
         p.setMediaItem(MediaItem.Builder().setUri(Vault.uri(e)).setMimeType(e.mime.ifBlank { MimeTypes.VIDEO_MP4 }).build())
         rate = 1f; p.prepare(); p.playWhenReady = true
@@ -106,8 +198,9 @@ class WispPlayer(private val act: MainActivity) {
         handler.removeCallbacks(tick); handler.post(tick)
     }
 
-    fun openMirror(isAudio: Boolean, name: String) {
-        release()
+    fun openMirror(isAudio: Boolean, name: String, cands: List<Cand> = emptyList(), page: String = "") {
+        release(); fromVault = false
+        savePage = page; saveable(cands)
         mirror = true; audio = isAudio; title = name; error = null; open = true; pos = 0; dur = 0
     }
 
@@ -139,9 +232,10 @@ class WispPlayer(private val act: MainActivity) {
     }
 
     private fun release() {
+        gen++
         handler.removeCallbacks(tick)
         player?.run { stop(); release() }
-        player = null; playing = false; buffering = false
+        player = null; playing = false; buffering = false; aspect = 0f
     }
 
     /** Stops everything and frees the memory buffer. */
@@ -149,7 +243,7 @@ class WispPlayer(private val act: MainActivity) {
         if (mirror) { cmd("pause"); cmd("detach") }
         else if (open) send?.invoke(JSONObject().put("c", "closed").put("t", pos / 1000.0))
         release()
-        open = false; mirror = false; error = null; canSave = false
+        open = false; mirror = false; error = null; canSave = false; saveOptions = emptyList(); queue.clear(); sniffed = false
         Vault.lock()
     }
 }

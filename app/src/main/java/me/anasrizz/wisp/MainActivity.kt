@@ -34,8 +34,8 @@ class MainActivity : ComponentActivity() {
                     .antiTracking(ContentBlocking.AntiTracking.STRICT)
                     .enhancedTrackingProtectionLevel(ContentBlocking.EtpLevel.STRICT)
                     .strictSocialTrackingProtection(true)
-                    .cookieBehavior(ContentBlocking.CookieBehavior.ACCEPT_NONE)
-                    .cookieBehaviorPrivateMode(ContentBlocking.CookieBehavior.ACCEPT_NONE)
+                    .cookieBehavior(ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY)
+                    .cookieBehaviorPrivateMode(ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY)
                     .build())
                 .globalPrivacyControlEnabled(true)
                 // Website names are looked up over an encrypted connection (DNS over HTTPS) and never in plain text,
@@ -60,6 +60,8 @@ class MainActivity : ComponentActivity() {
     private var keepAlive = false
     private var afterAuth: (() -> Unit)? = null
     private var saving: Thread? = null
+    private var chainUntil = 0L
+    private val allowedSites = HashSet<String>()
     // Download indicator: 0 none, 1 full panel, 2 small floating pill, 3 hidden (download keeps going).
     private lateinit var rootFrame: FrameLayout
     private var dl: Transfer? = null
@@ -106,6 +108,7 @@ class MainActivity : ComponentActivity() {
         player = WispPlayer(this)
         player.send = { m -> runCatching { port?.postMessage(m) } }
         player.onSave = { saveToVault() }
+        player.onUseSite = { useSitePlayer(null) }
         // If a found stream will not play, the page's own video is shown under Wisp's controls instead.
         player.onFail = { player.close(); runCatching { port?.postMessage(JSONObject().put("c", "mirror")) } }
 
@@ -209,7 +212,8 @@ class MainActivity : ComponentActivity() {
                 val typed = request.isDirectNavigation
                 val sameSite = site == trusted || site == siteOf(current)
                 val byUser = request.hasUserGesture && !request.isRedirect
-                if (typed || sameSite || byUser || trusted.isEmpty()) {
+                val inChain = System.currentTimeMillis() < chainUntil
+                if (typed || sameSite || byUser || trusted.isEmpty() || inChain || !prefs.getBoolean("ask", true) || site in allowedSites) {
                     if (typed || byUser || trusted.isEmpty()) trusted = site
                     return GeckoResult.fromValue(AllowOrDeny.ALLOW)
                 }
@@ -279,7 +283,7 @@ class MainActivity : ComponentActivity() {
             e.setMessageDelegate(object : WebExtension.MessageDelegate {
                 override fun onConnect(p: WebExtension.Port) {
                     port = p
-                    runOnUiThread { applyNet() }
+                    runOnUiThread { applyNet(); applyCapture() }
                     p.setDelegate(object : WebExtension.PortDelegate {
                         override fun onPortMessage(message: Any, port: WebExtension.Port) { runOnUiThread { media(message) } }
                         override fun onDisconnect(port: WebExtension.Port) { if (this@MainActivity.port === port) this@MainActivity.port = null }
@@ -303,10 +307,15 @@ class MainActivity : ComponentActivity() {
     private fun media(message: Any) {
         val m = message as? JSONObject ?: return
         when (m.optString("t")) {
-            "open" -> player.openDirect(m.optString("src"), m.optString("page"), m.optString("title"),
-                m.optString("kind") == "audio", m.optDouble("pos", 0.0), m.optDouble("rate", 1.0).toFloat(),
-                m.optString("hint"), m.optBoolean("sniffed"))
-            "attach" -> player.openMirror(m.optString("kind") == "audio", m.optString("title"))
+            "open" -> {
+                val cands = Cand.parse(m.optJSONArray("cands"))
+                val audio = m.optString("kind") == "audio"
+                if (m.optBoolean("sniffed") && cands.isNotEmpty())
+                    player.openSniffed(cands, m.optString("page"), m.optString("title"), audio, m.optDouble("pos", 0.0), m.optDouble("rate", 1.0).toFloat())
+                else player.openDirect(m.optString("src"), m.optString("page"), m.optString("title"), audio, m.optDouble("pos", 0.0), m.optDouble("rate", 1.0).toFloat())
+            }
+            "attach" -> player.openMirror(m.optString("kind") == "audio", m.optString("title"), Cand.parse(m.optJSONArray("cands")), m.optString("page"))
+            "fight" -> useSitePlayer(m.optString("host").ifEmpty { null })
             "state" -> player.onState(m)
             "gone" -> if (player.mirror) player.close()
             "proxy" -> if (!m.optBoolean("ok") && tor) {
@@ -321,7 +330,7 @@ class MainActivity : ComponentActivity() {
     private fun wipe() {
         // Player and its cache go first so their files can be deleted.
         player.close()
-        trusted = ""; current = ""
+        trusted = ""; current = ""; chainUntil = 0L; allowedSites.clear()
         // A fresh private tab drops all page storage. The blocker's own settings are not touched.
         val old = session
         session = buildSession().also { it.open(runtime(this)) }
@@ -462,10 +471,41 @@ class MainActivity : ComponentActivity() {
         authLauncher.launch(intent)
     }
 
+    private fun applyCapture() { runCatching { port?.postMessage(JSONObject().put("c", "capture").put("on", prefs.getBoolean("capture", true))) } }
+
+    /** Gives the current site its own player back for the rest of this session. */
+    private fun useSitePlayer(host: String?) {
+        val h = host ?: Uri.parse(current).host ?: return
+        player.close()
+        runCatching { port?.postMessage(JSONObject().put("c", "skip").put("host", h)) }
+        Toast.makeText(this, "$h now uses its own player until you leave Wisp", Toast.LENGTH_LONG).show()
+    }
+
+    /** Looks at what can be saved (files, or each quality of a stream), asks which one if there are several, then saves it. */
     private fun saveToVault() {
-        val url = player.saveUrl; val page = player.savePage
-        if (!url.startsWith("http") || !secure()) return
+        if (dl != null) { Toast.makeText(this, "A save is already running", Toast.LENGTH_SHORT).show(); return }
+        val page = player.savePage; val cands = player.saveOptions
+        if (!secure() || cands.isEmpty()) return
         val name = player.title
+        val wait = Sheet(this, "Looking for what can be saved", "One moment.", false).show()
+        Thread {
+            val opts = runCatching { Hls.options(cands, page) }.getOrDefault(emptyList())
+            runOnUiThread {
+                wait.dismiss()
+                when {
+                    opts.isEmpty() -> Sheet(this, "Can't save this one", "No video file or open stream was found for it. It may be copy-protected or built inside the page.").button("OK").show()
+                    opts.size == 1 -> startSave(opts[0], page, name)
+                    else -> {
+                        val pick = Sheet(this, "Choose what to save", name)
+                        opts.forEach { o -> pick.button(o.label) { startSave(o, page, name) } }
+                        pick.button("Cancel").show()
+                    }
+                }
+            }
+        }.start()
+    }
+
+    private fun startSave(o: Opt, page: String, name: String) {
         authenticate {
             val writer = try { Vault.begin(this) } catch (e: Exception) {
                 Sheet(this, "Can't use the vault", "Android would not create the vault key (${e.javaClass.simpleName}). A screen lock is required.").button("OK").show(); return@authenticate
@@ -477,34 +517,27 @@ class MainActivity : ComponentActivity() {
             saving = Thread {
                 var ok = false; var why = ""; var summary = "Saved to the encrypted vault"
                 val t0 = System.nanoTime()
-                try {
-                    val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-                    c.connectTimeout = 15000; c.readTimeout = 20000
-                    c.setRequestProperty("Referer", page)
-                    val u = Uri.parse(page); c.setRequestProperty("Origin", "${u.scheme}://${u.authority}")
-                    val mime = (c.contentType ?: "video/mp4").substringBefore(';')
-                    val total = c.contentLengthLong
-                    var done = 0L; var lastUi = 0L; var lastT = t0; var lastDone = 0L; var speed = 0.0
-                    c.inputStream.use { input ->
-                        val buf = ByteArray(64 * 1024)
-                        while (true) {
-                            if (cancelSave) throw InterruptedException()
-                            val n = input.read(buf); if (n < 0) break
-                            writer.write(buf, 0, n); done += n
-                            val now = System.nanoTime()
-                            if (now - lastUi > 250_000_000L) {
-                                val inst = (done - lastDone) / ((now - lastT) / 1e9)
-                                speed = if (speed == 0.0) inst else speed * 0.7 + inst * 0.3
-                                lastT = now; lastDone = done; lastUi = now
-                                val eta = if (total > 0 && speed > 1) ((total - done) / speed).toLong() else -1L
-                                val d = done; val sp = speed; val el = (now - t0) / 1_000_000_000L
-                                runOnUiThread { panel.update(d, total, sp, eta, el); refreshPill() }
-                            }
-                        }
+                var lastUi = 0L; var lastT = t0; var lastDone = 0L; var speed = 0.0; var known = if (!o.hls) o.cand.size else -1L
+                var finalSize = 0L
+                val tick: (Long, Long) -> Unit = { done, total ->
+                    if (total > 0) known = total
+                    finalSize = done
+                    val now = System.nanoTime()
+                    if (now - lastUi > 250_000_000L) {
+                        val inst = (done - lastDone) / ((now - lastT) / 1e9)
+                        speed = if (speed == 0.0) inst else speed * 0.7 + inst * 0.3
+                        lastT = now; lastDone = done; lastUi = now
+                        val eta = if (known > done && speed > 1) ((known - done) / speed).toLong() else -1L
+                        val d = done; val sp = speed; val t = known; val el = (now - t0) / 1_000_000_000L
+                        runOnUiThread { panel.update(d, t, sp, eta, el); refreshPill() }
                     }
-                    writer.finish(label, mime); ok = true
+                }
+                try {
+                    val mime = if (o.hls) Hls.download(o.url, o.cand, page, writer::write, { cancelSave }, tick)
+                    else Files.download(o.url, o.cand, page, writer::write, { cancelSave }, tick)
+                    writer.finish(label, mime, page); ok = true
                     val secs = maxOf(1.0, (System.nanoTime() - t0) / 1e9)
-                    summary = "Saved ${android.text.format.Formatter.formatShortFileSize(this, done)} to the vault in ${VaultUi.time((secs * 1000).toLong())} (average ${android.text.format.Formatter.formatShortFileSize(this, (done / secs).toLong())}/s)"
+                    summary = "Saved ${android.text.format.Formatter.formatShortFileSize(this, writer.size)} to the vault in ${VaultUi.time((secs * 1000).toLong())} (average ${android.text.format.Formatter.formatShortFileSize(this, (writer.size / secs).toLong())}/s)"
                 } catch (e: InterruptedException) { why = "Cancelled" } catch (e: Exception) { why = e.message ?: "Download failed" }
                 if (!ok) writer.abort()
                 runOnUiThread {
@@ -590,15 +623,17 @@ class MainActivity : ComponentActivity() {
         if (asking || isFinishing) { result.complete(AllowOrDeny.DENY); return result }
         asking = true
         var answered = false
-        fun answer(ok: Boolean) {
+        fun answer(ok: Boolean, always: Boolean = false) {
             if (answered) return
             answered = true; asking = false
-            if (ok) trusted = site
+            if (ok) { trusted = site; chainUntil = System.currentTimeMillis() + 20_000L }
+            if (ok && always) allowedSites.add(site)
             result.complete(if (ok) AllowOrDeny.ALLOW else AllowOrDeny.DENY)
         }
         val shown = if (uri.length > 120) uri.take(117) + "..." else uri
         Sheet(this, title, "This page is trying to go to:\n\n$shown\n\nIt was not something you tapped.", false)
             .button("Go there") { answer(true) }
+            .button("Always allow this site") { answer(true, true) }
             .button("Stay here") { answer(false) }.show()
         return result
     }
@@ -616,11 +651,17 @@ class MainActivity : ComponentActivity() {
         val secure = prefs.getBoolean("secure", true)
         val desktop = session.settings.userAgentMode == GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
         val script = session.settings.allowJavascript
-        Sheet(this, "Wisp ${BuildConfig.VERSION_NAME}", "${status.text}\nuBlock Origin: $blocker\nMedia: Wisp player\nDNS: encrypted (DoH), HTTPS only\nCookies: blocked\nPage downloads: off\nHistory: none")
+        Sheet(this, "Wisp ${BuildConfig.VERSION_NAME}", "${status.text}\nuBlock Origin: $blocker\nMedia: Wisp player\nDNS: encrypted (DoH), HTTPS only\nCookies: this site only, erased when you leave\nPage downloads: off\nHistory: none")
             .button("Encrypted vault") { openVault() }
             .apply { if (dl != null) button("Download progress") { showFull() } }
             .button("Connection and VPN") { protectSheet() }
             .button("Clear everything now") { wipe() }
+            .button("Wisp video player: ${if (prefs.getBoolean("capture", true)) "On" else "Off (sites use their own)"}") {
+                prefs.edit().putBoolean("capture", !prefs.getBoolean("capture", true)).apply(); applyCapture(); player.close()
+            }
+            .button("Ask before sites send you elsewhere: ${if (prefs.getBoolean("ask", true)) "On" else "Off"}") {
+                prefs.edit().putBoolean("ask", !prefs.getBoolean("ask", true)).apply()
+            }
             .button("Desktop site: ${if (desktop) "On" else "Off"}") {
                 session.settings.userAgentMode = if (desktop) GeckoSessionSettings.USER_AGENT_MODE_MOBILE else GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
                 session.settings.viewportMode = if (desktop) GeckoSessionSettings.VIEWPORT_MODE_MOBILE else GeckoSessionSettings.VIEWPORT_MODE_DESKTOP

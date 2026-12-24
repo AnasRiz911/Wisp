@@ -11,7 +11,7 @@ A private Android browser that leaves no trace. Material Expressive, built on Mo
 *Screenshots are from an Android emulator.*
 
 ## What it does
-- **No cookies.** All cookies are blocked, including third-party ones.
+- **Session-only cookies.** Only the site you are on may set cookies (third-party ones are blocked); they are erased when you leave, wipe or go idle.
 - **No downloads by default.** Page downloads are ignored. The one exception is yours to choose: a playing video can be saved to an encrypted vault, with live download progress and speed, and browsed with preview pictures (see PRIVACY.md).
 - **No history, no accounts, no analytics.** Nothing is recorded, and there is nothing to sync.
 - **Wipes itself.** When you leave the app, and again when it starts, the page, history, cookies, site data and caches are erased.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0 (2026-12-24)
+- More videos play: the player asks with the same headers the page used, tries every stream it found, prefers the playlist that carries sound, and gives up on a dead link after 20 s (then shows the page's own player).
+- Sites that fight the custom player get it handed back automatically. New "Use the site's player" in the player, and a menu switch to turn Wisp's player off.
+- Save works for more videos: files and HLS streams (quality choice, AES-128 supported). Copy-protected streams are refused with a clear message.
+- Redirect prompt: after you approve a jump, the sites on the way are allowed for 20 s. Added "Always allow this site" and a menu switch to turn the prompt off.
+- Cookies: the site you are on may keep session cookies (erased on leave, wipe or idle). Fixes sites that looped or stayed blank.
+- Vault: each file shows its source link, size, storage on disk and save date, with free space in the header and Copy source link.
+
 ## 1.7.0 (2026-12-22)
 - Keep watching while a video saves to the vault: Keep watching (or Back) shrinks the download panel into a small floating indicator showing percent, speed and time left, and the video keeps playing. Tap the indicator to open the full panel again.
 - Hide the indicator completely with Hide indicator (or by long-pressing the small one). The download carries on, and Menu > Download progress brings it back. Normally the indicator is shown.

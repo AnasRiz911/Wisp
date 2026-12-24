@@ -37,7 +37,7 @@ object Vault {
     private const val HEADER = 4 + 12 + 48 + 8
 
     class Entry(val id: String, val file: File, val key: SecretKey, val prefix: ByteArray, val dataEnd: Long,
-        val size: Long, val title: String, val mime: String)
+        val size: Long, val title: String, val mime: String, val page: String = "", val disk: Long = 0L)
 
     private val unlocked = HashMap<String, Entry>()
 
@@ -88,9 +88,9 @@ object Vault {
             if (fill == 0) return
             out.write(aes(Cipher.ENCRYPT_MODE, k, iv(prefix, chunk++)).doFinal(buf, 0, fill)); fill = 0
         }
-        fun finish(title: String, mime: String) {
+        fun finish(title: String, mime: String, page: String = "") {
             flush()
-            val meta = JSONObject().put("title", title).put("mime", mime).put("size", size).toString().toByteArray()
+            val meta = JSONObject().put("title", title).put("mime", mime).put("size", size).put("page", page).toString().toByteArray()
             val enc = aes(Cipher.ENCRYPT_MODE, k, iv(prefix, -1)).doFinal(meta)
             out.write(enc); out.write(ByteBuffer.allocate(4).putInt(enc.size).array()); out.close()
         }
@@ -123,7 +123,7 @@ object Vault {
                     val enc = ByteArray(flen).also { r.seek(total - 4 - flen); r.readFully(it) }
                     val meta = JSONObject(String(aes(Cipher.DECRYPT_MODE, key, iv(prefix, -1)).doFinal(enc)))
                     val e = Entry(f.name.removeSuffix(".wv"), f, key, prefix, total - 4 - flen, meta.getLong("size"),
-                        meta.optString("title", "Video"), meta.optString("mime"))
+                        meta.optString("title", "Video"), meta.optString("mime"), meta.optString("page"), total)
                     unlocked[e.id] = e
                 }
             }
