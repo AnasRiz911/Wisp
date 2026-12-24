@@ -159,7 +159,8 @@ private fun Full(p: WispPlayer) {
                 tag = frame to tv
             }
         }, Modifier.fillMaxSize(), update = { root ->
-            @Suppress("UNCHECKED_CAST") val (frame, tv) = root.tag as Pair<AspectRatioFrameLayout, android.view.TextureView>
+            @Suppress("UNCHECKED_CAST") val pair = root.tag as Pair<AspectRatioFrameLayout, android.view.TextureView>
+            val frame = pair.first; val tv = pair.second
             if (p.texture !== tv) { p.texture = tv }
             if (p.player != null) p.player?.setVideoTextureView(tv)
             if (p.aspect > 0f) frame.setAspectRatio(p.aspect)
