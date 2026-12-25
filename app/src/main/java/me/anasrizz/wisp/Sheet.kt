@@ -34,6 +34,7 @@ class Sheet(activity: Activity, title: String, message: String = "", cancelable:
 
     fun message(text: String) { body.text = text }
     fun add(v: View) = apply { box.addView(v) }
+    fun hideMessage() { body.visibility = View.GONE }
     fun addTop(v: View) = apply { box.addView(v, 1) }
     fun onDismiss(run: () -> Unit) = apply { dialog.setOnDismissListener { run() } }
     fun progress() = ProgressBar(owner, null, android.R.attr.progressBarStyleHorizontal).also {

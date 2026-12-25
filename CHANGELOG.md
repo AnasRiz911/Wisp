@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.0 (2026-12-25)
+- Fixed the in-app updater layout. The progress bar used to appear underneath the buttons and the release notes were shown as raw text. Now the sheet shows "your version → new version" and the download size, the release notes in their own scrolling box (so the buttons always stay visible), and the buttons at the bottom.
+- New squiggly (wavy) update progress: a big percentage, the wavy line, how much is done, download speed, time left, and what it is doing (small patch, applying the patch, full update, handing over to Android). Close the sheet and open it again and the live numbers are still there.
+
 ## 1.10.0 (2026-12-25)
 - Skip now works on every file. Media with no time index (some saved streams and files) can't jump directly, so Wisp silently races ahead to the spot (restarting first when you skip back) and shows "Skipping to...". Files that can jump still do so instantly.
 

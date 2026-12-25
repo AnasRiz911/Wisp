@@ -67,60 +67,146 @@ object Updates {
         }.start()
     }
 
+    /** Numbers of the running update download. Kept here so the panel can be closed and opened again without losing them. */
+    private class Live {
+        @Volatile var state = 0 // 0 idle, 1 downloading, 2 downloaded, 3 failed
+        @Volatile var done = 0L
+        @Volatile var total = -1L
+        @Volatile var speed = 0.0
+        @Volatile var stage = ""
+        @Volatile var started = 0L
+        @Volatile var render: (() -> Unit)? = null
+    }
+    private val live = Live()
+
+    /** GitHub release notes come as markdown; show them as plain readable text. */
+    private fun notesText(raw: String): CharSequence {
+        val out = android.text.SpannableStringBuilder()
+        for (line0 in raw.replace("\r", "").lines()) {
+            var line = line0.trim()
+            if (line.isEmpty()) { if (out.isNotEmpty() && !out.endsWith("\n\n")) out.append("\n"); continue }
+            val head = line.startsWith("#")
+            val bullet = line.startsWith("- ") || line.startsWith("* ")
+            line = line.trimStart('#').trim().removePrefix("- ").removePrefix("* ")
+                .replace(Regex("\\[([^\\]]*)\\]\\([^)]*\\)"), "$1").replace("**", "").replace("`", "")
+            val start = out.length
+            out.append(if (bullet) "•  " else "").append(line).append("\n")
+            if (head) out.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), start, out.length - 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        return out
+    }
+
     private fun offer(activity: Activity, release: Release) {
-        val size = "%.1f MB".format(release.download / 1048576.0)
-        val notes = "Build ${release.code} · $size download\n\n" + release.notes.replace("\r", "").trim()
-        val offer = Sheet(activity, "Wisp ${release.name}", notes, false)
-        var bar: android.widget.ProgressBar? = null
-        offer.button("Update now", false) {
-            if (!busy.compareAndSet(false, true)) {
-                offer.message("Already downloading. Android will ask to install when it finishes.")
-                return@button
+        fun dp(v: Int) = (v * activity.resources.displayMetrics.density).toInt()
+        fun size(b: Long) = android.text.format.Formatter.formatShortFileSize(activity, b)
+        fun clock(sec: Long) = if (sec >= 3600) "%d:%02d:%02d".format(sec / 3600, sec / 60 % 60, sec % 60) else "%d:%02d".format(sec / 60, sec % 60)
+        fun label(text: String, sp: Float, color: Int, bold: Boolean = false) = android.widget.TextView(activity).apply {
+            this.text = text; textSize = sp; setTextColor(color); if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+
+        val offer = Sheet(activity, "Update available", "", false)
+        offer.hideMessage()
+        offer.add(label("Wisp ${BuildConfig.VERSION_NAME}  →  ${release.name}", 18f, android.graphics.Color.WHITE, true).apply { setPadding(0, dp(6), 0, dp(2)) })
+        offer.add(label((if (release.patch != null) "Small patch · " else "Full update · ") + size(release.download) + " · build ${release.code}",
+            13f, android.graphics.Color.LTGRAY).apply { setPadding(0, 0, 0, dp(14)) })
+
+        // What's new: scrolls on its own and never grows taller than a part of the screen, so the buttons stay in view.
+        val notesBox = object : android.widget.ScrollView(activity) {
+            override fun onMeasure(w: Int, h: Int) = super.onMeasure(w, android.view.View.MeasureSpec.makeMeasureSpec(dp(230), android.view.View.MeasureSpec.AT_MOST))
+        }.apply {
+            background = Ui.round(Ui.TONAL, 48f); setPadding(dp(16), dp(12), dp(16), dp(12))
+            addView(label("", 14f, android.graphics.Color.WHITE).also { it.text = notesText(release.notes.ifBlank { "Fixes and improvements." }); it.setLineSpacing(0f, 1.15f) })
+            layoutParams = android.widget.LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(8)) }
+        }
+        offer.add(notesBox)
+
+        // Download panel: squiggly progress, percent, amount, speed and time left.
+        val wave = WavyProgressView(activity)
+        val pct = label("0%", 30f, Ui.ACCENT, true)
+        val amount = label("", 15f, android.graphics.Color.WHITE)
+        val speed = label("", 14f, Ui.ACCENT)
+        val left = label("", 14f, Ui.ACCENT).apply { gravity = android.view.Gravity.END }
+        val stage = label("", 13f, android.graphics.Color.LTGRAY).apply { setPadding(0, dp(6), 0, 0) }
+        val panel = android.widget.LinearLayout(activity).apply {
+            orientation = android.widget.LinearLayout.VERTICAL; visibility = android.view.View.GONE; setPadding(0, dp(4), 0, dp(8))
+            val top = android.widget.LinearLayout(activity).apply { gravity = android.view.Gravity.CENTER_VERTICAL }
+            top.addView(pct, android.widget.LinearLayout.LayoutParams(0, -2, 1f)); top.addView(amount)
+            addView(top); addView(wave, android.widget.LinearLayout.LayoutParams(-1, -2))
+            val row = android.widget.LinearLayout(activity).apply { setPadding(0, dp(4), 0, 0) }
+            row.addView(speed, android.widget.LinearLayout.LayoutParams(0, -2, 1f)); row.addView(left, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
+            addView(row); addView(stage)
+        }
+        offer.add(panel)
+
+        fun render() {
+            val l = live
+            panel.visibility = if (l.state != 0) android.view.View.VISIBLE else android.view.View.GONE
+            notesBox.visibility = if (l.state != 0) android.view.View.GONE else android.view.View.VISIBLE
+            val done = l.done; val total = l.total
+            wave.fraction = if (l.state == 2) 1f else if (total > 0) done.toFloat() / total else -1f
+            pct.text = if (l.state == 2) "100%" else if (total > 0) "${(done * 100 / total).coerceIn(0, 100)}%" else "…"
+            amount.text = if (total > 0) "${size(done)} of ${size(total)}" else if (done > 0) "${size(done)} downloaded" else ""
+            val elapsed = if (l.started > 0) (System.nanoTime() - l.started) / 1_000_000_000L else 0L
+            speed.text = if (l.state == 1) "⚡ " + (if (l.speed > 1) size(l.speed.toLong()) + "/s" else "starting…") else ""
+            left.text = when {
+                l.state == 1 && total > 0 && l.speed > 1 -> "⏱ ${clock(((total - done) / l.speed).toLong())} left"
+                l.state == 1 -> "⏱ ${clock(elapsed)} so far"
+                else -> ""
             }
-            offer.message("Downloading…")
-            if (bar == null) bar = offer.progress()
+            stage.text = l.stage
+        }
+
+        offer.button("Update now", false) {
+            if (!busy.compareAndSet(false, true)) return@button
+            live.state = 1; live.done = 0; live.total = -1; live.speed = 0.0; live.stage = "Starting…"; live.started = System.nanoTime()
+            live.render = { activity.runOnUiThread { if (!activity.isDestroyed) render() } }
+            render()
             Thread {
-                var shown = -1
+                var lastUi = 0L; var lastT = System.nanoTime(); var lastDone = 0L
                 val result = runCatching {
-                    install(activity.applicationContext, release) { done, total ->
-                        val percent = if (total > 0) (done * 100 / total).toInt() else -1
-                        if (percent != shown) {
-                            shown = percent
-                            activity.runOnUiThread {
-                                bar?.isIndeterminate = percent < 0
-                                bar?.progress = percent.coerceAtLeast(0)
-                                offer.message(if (percent < 0) "Downloading…"
-                                    else "Downloading… $percent% (${done / 1_048_576} of ${total / 1_048_576} MB)")
-                            }
+                    install(activity.applicationContext, release, { done, total ->
+                        live.done = done; live.total = total
+                        val now = System.nanoTime()
+                        if (done < lastDone) { lastDone = 0; lastT = now; live.speed = 0.0 } // restarted with the full file
+                        if (now - lastT > 250_000_000L) {
+                            val inst = (done - lastDone) / ((now - lastT) / 1e9)
+                            live.speed = if (live.speed == 0.0) inst else live.speed * 0.7 + inst * 0.3
+                            lastT = now; lastDone = done
                         }
-                    }
+                        if (now - lastUi > 120_000_000L) { lastUi = now; live.render?.invoke() }
+                    }, { text -> live.stage = text; live.render?.invoke() })
                 }
-                activity.runOnUiThread {
-                    busy.set(false)
-                    offer.message(if (result.isSuccess) "Downloaded. Tap Update now to open the installer again."
-                        else "Download failed. Tap Update now to retry.")
-                }
+                busy.set(false)
+                live.state = if (result.isSuccess) 2 else 3
+                live.stage = if (result.isSuccess) "Downloaded. Android will ask to install. Tap Update now to open the installer again."
+                    else "Download failed (${result.exceptionOrNull()?.message ?: "no connection"}). Tap Update now to retry."
+                live.render?.invoke()
             }.start()
         }
         offer.button("Later") { postponed = true }
+        offer.onDismiss { live.render = null }
         sheet = offer.show()
+        if (live.state != 0) { live.render = { activity.runOnUiThread { if (!activity.isDestroyed) render() } }; render() }
     }
 
     /** Downloads a patch when one fits, otherwise the whole APK, then hands the APK to Android. */
-    private fun install(context: Context, release: Release, progress: (Long, Long) -> Unit) {
+    private fun install(context: Context, release: Release, progress: (Long, Long) -> Unit, stage: (String) -> Unit) {
         // Kept until the new version runs, so a cancelled install needs no second download.
         val apk = File(context.cacheDir, "update-${release.code}.apk")
         if (apk.length() != release.apkSize) {
             val ready = File(context.cacheDir, "update.tmp")
             val part = File(context.cacheDir, "update.part")
             val patched = release.patch != null && runCatching {
+                stage("Downloading small patch")
                 download(release.patch, part, progress)
+                stage("Applying patch")
                 part.inputStream().use { Patch.apply(File(context.applicationInfo.sourceDir), it, ready) }
             }.isSuccess
-            if (!patched) download(release.apk, ready, progress)
+            if (!patched) { stage("Downloading full update"); download(release.apk, ready, progress) }
             part.delete()
             require(ready.renameTo(apk)) { "Could not save the update" }
         }
+        stage("Handing over to Android's installer")
         val installer = context.packageManager.packageInstaller
         val id = installer.createSession(PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL))
         installer.openSession(id).use { session ->
