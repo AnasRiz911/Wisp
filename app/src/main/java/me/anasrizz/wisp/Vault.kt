@@ -46,6 +46,9 @@ object Vault {
     private val infos = java.util.concurrent.ConcurrentHashMap<String, Info>()
     fun info(id: String): Info? = infos[id]
 
+    /** True while a saved video is open in the player. Phones have very few video decoders, so previews wait their turn. */
+    @Volatile var playing = false
+
     fun dir(context: Context) = File(context.filesDir, "vault").apply { mkdirs() }
 
     /** Forgets every key. Called whenever the app is left, wiped or idle. */
@@ -170,6 +173,9 @@ object Vault {
     /** Preview picture, length and resolution. Slow, so call it off the main thread. */
     fun loadInfo(e: Entry): Info {
         infos[e.id]?.let { return it }
+        var waited = 0
+        while (playing && waited++ < 40) Thread.sleep(150)
+        if (playing) return Info(null, 0, 0, 0) // still playing: try again next time, don't remember this
         val r = MediaMetadataRetriever()
         val src = Reader(e)
         var info = Info(null, 0, 0, 0)

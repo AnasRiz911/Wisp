@@ -9,6 +9,8 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import org.json.JSONObject
@@ -119,7 +121,23 @@ class WispPlayer(private val act: MainActivity) {
         next(page, startSec)
     }
 
+    /** If the phone's hardware decoder refuses a video (busy, or a format it cannot handle), try the next decoder, including Android's software ones. */
+    private fun renderers() = DefaultRenderersFactory(act).setEnableDecoderFallback(true)
+
+    private fun decoderProblem(e: PlaybackException) = e.errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED ||
+        e.errorCode == PlaybackException.ERROR_CODE_DECODING_FAILED || e.errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES
+
+    private fun decoderMessage(e: PlaybackException): String {
+        val init = generateSequence<Throwable>(e) { it.cause }.filterIsInstance<MediaCodecRenderer.DecoderInitializationException>().firstOrNull()
+        val kind = init?.mimeType?.let { " ($it)" } ?: ""
+        return when (e.errorCode) {
+            PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES -> "This video is too large or detailed for this phone's video decoder$kind."
+            else -> "This phone's video decoder could not start for this file$kind. Close other apps that play video and open it again."
+        }
+    }
+
     private fun describe(e: PlaybackException): String {
+        if (decoderProblem(e)) return decoderMessage(e)
         val http = generateSequence<Throwable>(e) { it.cause }.filterIsInstance<HttpDataSource.InvalidResponseCodeException>().firstOrNull()?.responseCode
         return when {
             http == 401 || http == 403 -> "The site refused Wisp's player (HTTP $http)."
@@ -161,7 +179,7 @@ class WispPlayer(private val act: MainActivity) {
         val data = ResolvingDataSource.Factory(DefaultDataSource.Factory(act, http), resolver)
         val load = DefaultLoadControl.Builder().setBufferDurationsMs(30_000, 120_000, 1_500, 4_000)
             .setTargetBufferBytes(64 * 1024 * 1024).setPrioritizeTimeOverSizeThresholds(false).build()
-        val p = ExoPlayer.Builder(act).setMediaSourceFactory(DefaultMediaSourceFactory(data)).setLoadControl(load)
+        val p = ExoPlayer.Builder(act, renderers()).setMediaSourceFactory(DefaultMediaSourceFactory(data)).setLoadControl(load)
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
                 .setContentType(if (audio) C.AUDIO_CONTENT_TYPE_MUSIC else C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .setHandleAudioBecomingNoisy(true).build()
@@ -187,13 +205,22 @@ class WispPlayer(private val act: MainActivity) {
 
     fun openVault(e: Vault.Entry) {
         release()
+        Vault.playing = true; decoderRetries = 0
         error = null; mirror = false; canSave = false; saveOptions = emptyList(); fromVault = true
         audio = e.mime.startsWith("audio"); title = e.title
-        val p = ExoPlayer.Builder(act).setMediaSourceFactory(androidx.media3.exoplayer.source.DefaultMediaSourceFactory(Vault.Source.factory))
+        val p = ExoPlayer.Builder(act, renderers()).setMediaSourceFactory(androidx.media3.exoplayer.source.DefaultMediaSourceFactory(Vault.Source.factory))
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(if (audio) C.AUDIO_CONTENT_TYPE_MUSIC else C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .setHandleAudioBecomingNoisy(true).build()
         p.addListener(object : Player.Listener {
-            override fun onPlayerError(er: PlaybackException) { error = "This saved file can't be played (${er.errorCodeName}). Unlock the vault again." }
+            override fun onPlayerError(er: PlaybackException) {
+                // A busy or refusing decoder is often just bad timing: give it a moment and try again before giving up.
+                if (decoderProblem(er) && decoderRetries < 3 && player === p) {
+                    decoderRetries++
+                    handler.postDelayed({ if (player === p && open) { p.prepare(); p.playWhenReady = true } }, 500L * decoderRetries)
+                    return
+                }
+                error = if (decoderProblem(er)) decoderMessage(er) else "This saved file can't be played (${er.errorCodeName}). Unlock the vault again."
+            }
             override fun onVideoSizeChanged(v: VideoSize) { if (v.width > 0 && v.height > 0) { aspect = v.width * v.pixelWidthHeightRatio / v.height; if (audio) audio = false } }
         })
         p.setMediaItem(MediaItem.Builder().setUri(Vault.uri(e)).setMimeType(e.mime.ifBlank { MimeTypes.VIDEO_MP4 }).build())
@@ -261,8 +288,11 @@ class WispPlayer(private val act: MainActivity) {
         player?.let { it.trackSelectionParameters = it.trackSelectionParameters.buildUpon().setMaxVideoSize(Int.MAX_VALUE, if (h == 0) Int.MAX_VALUE else h).build() }
     }
 
+    private var decoderRetries = 0
+
     private fun release() {
         gen++
+        Vault.playing = false
         catching = false
         handler.removeCallbacks(tick)
         player?.run { stop(); release() }

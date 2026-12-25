@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.2 (2026-12-25)
+- Fix: saved videos failing with "The saved file can't be played, Decoder init failed". The player now falls back to the phone's other decoders, including the software ones, when the hardware decoder refuses a file, and retries a few times when the decoder is only busy.
+- The vault's preview pictures no longer compete with the player. Phones have very few video decoders, so previews now wait while a saved video is playing.
+- Clearer messages when a phone really cannot decode a video: they now say whether the decoder could not start or the video is too large, and name the video format.
+
 ## 1.12.1 (2026-12-25)
 - The published app's real permission list was checked after the build. No camera, microphone, location, storage, Bluetooth or contacts permission is present. This update also removes the camera, microphone and location hardware declarations and the high-rate sensor permission that the browser engine adds, so the app no longer announces any of them.
 
