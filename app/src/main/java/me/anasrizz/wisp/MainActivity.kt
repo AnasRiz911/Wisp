@@ -14,6 +14,8 @@ import android.view.WindowManager
 import android.widget.*
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.platform.ComposeView
 import org.json.JSONObject
 import org.mozilla.geckoview.*
@@ -60,6 +62,7 @@ class MainActivity : ComponentActivity() {
     private var keepAlive = false
     private var afterAuth: (() -> Unit)? = null
     private var saving: Thread? = null
+    private val gallery = GalleryState()
     private var chainUntil = 0L
     private val allowedSites = HashSet<String>()
     // Download indicator: 0 none, 1 full panel, 2 small floating pill, 3 hidden (download keeps going).
@@ -161,7 +164,17 @@ class MainActivity : ComponentActivity() {
         }
         rootFrame = FrameLayout(this).apply {
             addView(root, FrameLayout.LayoutParams(-1, -1))
-            addView(ComposeView(context).apply { setContent { PlayerHost(player) } }, FrameLayout.LayoutParams(-1, -1))
+            addView(ComposeView(context).apply {
+                setContent {
+                    Box(androidx.compose.ui.Modifier.fillMaxSize()) {
+                        PlayerHost(player)
+                        VaultGallery(gallery,
+                            onPlay = { e -> gallery.open = false; player.openVault(e) },
+                            onDelete = { list -> list.forEach { Vault.delete(it) }; val ids = list.map { it.id }.toSet(); gallery.items = gallery.items.filter { it.id !in ids } },
+                            onDeleteAll = { Vault.deleteAll(this@MainActivity); gallery.items = emptyList() })
+                    }
+                }
+            }, FrameLayout.LayoutParams(-1, -1))
         }
         setContentView(rootFrame)
 
@@ -177,6 +190,7 @@ class MainActivity : ComponentActivity() {
         idle.postDelayed(poll, 3000)
         onBackPressedDispatcher.addCallback(this) {
             when {
+                gallery.open -> gallery.open = false
                 player.open -> player.close()
                 fullScreen -> session.exitFullScreen()
                 canGoBack -> session.goBack()
@@ -330,7 +344,7 @@ class MainActivity : ComponentActivity() {
     private fun wipe() {
         // Player and its cache go first so their files can be deleted.
         player.close()
-        trusted = ""; current = ""; chainUntil = 0L; allowedSites.clear()
+        trusted = ""; current = ""; gallery.open = false; gallery.items = emptyList(); chainUntil = 0L; allowedSites.clear()
         // A fresh private tab drops all page storage. The blocker's own settings are not touched.
         val old = session
         session = buildSession().also { it.open(runtime(this)) }
@@ -608,8 +622,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openVault() = authenticate {
-        val items = try { Vault.unlock(this) } catch (e: Exception) { emptyList() }
-        VaultUi.show(this, items) { e -> player.openVault(e) }
+        gallery.items = try { Vault.unlock(this) } catch (e: Exception) { emptyList() }
+        gallery.open = true
     }
 
     private fun siteOf(url: String): String {

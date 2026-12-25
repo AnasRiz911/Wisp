@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.0 (2026-12-25)
+- Vault is now a gallery: a grid of preview pictures (or a list, one tap to switch) with duration badges. Filter All / Videos / Audio, sort by newest, oldest, name or size, long-press to select several, select all, and delete them together. The three-dot menu on each file shows its details (size, storage on disk, length, resolution, saved date, source link) with Play, Copy link and Delete. Storage used and free space are shown at the top.
+
 ## 1.8.1 (2026-12-25)
 - Saved files with no time index (common for streams saved as fragmented MP4) can't be skipped in. Wisp now says so instead of silently restarting the video when you double-tap to skip.
 
