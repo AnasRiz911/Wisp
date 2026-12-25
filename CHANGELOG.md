@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.1 (2026-12-25)
+- Saved files with no time index (common for streams saved as fragmented MP4) can't be skipped in. Wisp now says so instead of silently restarting the video when you double-tap to skip.
+
 ## 1.8.0 (2026-12-24)
 - More videos play: the player asks with the same headers the page used, tries every stream it found, prefers the playlist that carries sound, and gives up on a dead link after 20 s (then shows the page's own player).
 - Sites that fight the custom player get it handed back automatically. New "Use the site's player" in the player, and a menu switch to turn Wisp's player off.

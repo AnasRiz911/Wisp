@@ -216,7 +216,16 @@ class WispPlayer(private val act: MainActivity) {
         if (mirror) { cmd(if (playing) "pause" else "play"); return }
         player?.let { if (it.playbackState == Player.STATE_ENDED) it.seekTo(0); it.playWhenReady = !it.isPlaying }
     }
-    fun seekTo(ms: Long) { pos = ms; if (mirror) cmd("seek") { put("t", ms / 1000.0) } else player?.seekTo(ms.coerceIn(0, if (dur > 0) dur else Long.MAX_VALUE)) }
+    fun seekTo(ms: Long) {
+        if (mirror) { pos = ms; cmd("seek") { put("t", ms / 1000.0) }; return }
+        val pl = player ?: return
+        // A file with no time index cannot be skipped in; the player would only restart it from the beginning.
+        if (pl.playbackState == Player.STATE_READY && !pl.isCurrentMediaItemSeekable) {
+            android.widget.Toast.makeText(act, "This file has no time index, so it can't be skipped. It plays from the start.", android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+        pos = ms; pl.seekTo(ms.coerceIn(0, if (dur > 0) dur else Long.MAX_VALUE))
+    }
     fun seekBy(ms: Long) = seekTo((pos + ms).coerceAtLeast(0))
     fun speed(r: Float) { rate = r; if (mirror) cmd("rate") { put("r", r.toDouble()) } else player?.setPlaybackSpeed(r) }
     fun mute(on: Boolean) { muted = on; if (mirror) cmd("mute") { put("m", on) } else player?.volume = if (on) 0f else 1f }

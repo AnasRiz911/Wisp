@@ -536,8 +536,9 @@ class MainActivity : ComponentActivity() {
                     val mime = if (o.hls) Hls.download(o.url, o.cand, page, writer::write, { cancelSave }, tick)
                     else Files.download(o.url, o.cand, page, writer::write, { cancelSave }, tick)
                     writer.finish(label, mime, page); ok = true
+                    val noSkip = o.hls && mime == "video/mp4"
                     val secs = maxOf(1.0, (System.nanoTime() - t0) / 1e9)
-                    summary = "Saved ${android.text.format.Formatter.formatShortFileSize(this, writer.size)} to the vault in ${VaultUi.time((secs * 1000).toLong())} (average ${android.text.format.Formatter.formatShortFileSize(this, (writer.size / secs).toLong())}/s)"
+                    summary = "Saved ${android.text.format.Formatter.formatShortFileSize(this, writer.size)} to the vault in ${VaultUi.time((secs * 1000).toLong())} (average ${android.text.format.Formatter.formatShortFileSize(this, (writer.size / secs).toLong())}/s)" + if (noSkip) ". Skipping ahead may not work in this file." else ""
                 } catch (e: InterruptedException) { why = "Cancelled" } catch (e: Exception) { why = e.message ?: "Download failed" }
                 if (!ok) writer.abort()
                 runOnUiThread {
