@@ -10,6 +10,7 @@ import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -37,6 +38,8 @@ class WispPlayer(private val act: MainActivity) {
     var captions by mutableStateOf(false)
     var maxHeight by mutableIntStateOf(0)    // 0 = automatic
     var error by mutableStateOf<String?>(null)
+    var decoder by mutableStateOf("")                   // name of the video decoder in use
+    var softwareDecoding by mutableStateOf(false)        // true when only a slow software decoder could be used
     var player by mutableStateOf<ExoPlayer?>(null)
     var send: ((JSONObject) -> Unit)? = null
     var texture: android.view.TextureView? = null
@@ -124,6 +127,23 @@ class WispPlayer(private val act: MainActivity) {
     /** If the phone's hardware decoder refuses a video (busy, or a format it cannot handle), try the next decoder, including Android's software ones. */
     private fun renderers() = DefaultRenderersFactory(act).setEnableDecoderFallback(true)
 
+    /** Notes which decoder the phone picked. Software decoding is slow, so streams are lowered to 480p and the user is told. */
+    private fun watchDecoder(p: ExoPlayer, adaptive: Boolean) {
+        p.addAnalyticsListener(object : AnalyticsListener {
+            override fun onVideoDecoderInitialized(eventTime: AnalyticsListener.EventTime, decoderName: String, initializedTimestampMs: Long, initializationDurationMs: Long) {
+                val soft = decoderName.startsWith("c2.android.") || decoderName.startsWith("OMX.google.") || decoderName.contains(".sw.", true)
+                decoder = decoderName; softwareDecoding = soft
+                if (!soft) return
+                if (adaptive && maxHeight == 0) {
+                    maxHeight = 480
+                    p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setMaxVideoSize(Int.MAX_VALUE, 480).build()
+                }
+                android.widget.Toast.makeText(act, if (adaptive) "This phone can only decode this video in software, so Wisp lowered it to 480p to keep it smooth."
+                    else "This phone can only decode this video in software, so it may play slowly. Videos in H.264 play smoothly.", android.widget.Toast.LENGTH_LONG).show()
+            }
+        })
+    }
+
     private fun decoderProblem(e: PlaybackException) = e.errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED ||
         e.errorCode == PlaybackException.ERROR_CODE_DECODING_FAILED || e.errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES
 
@@ -183,6 +203,9 @@ class WispPlayer(private val act: MainActivity) {
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
                 .setContentType(if (audio) C.AUDIO_CONTENT_TYPE_MUSIC else C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .setHandleAudioBecomingNoisy(true).build()
+        // Streams that offer several formats: prefer H.264, which every phone decodes in hardware.
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setPreferredVideoMimeTypes(MimeTypes.VIDEO_H264, MimeTypes.VIDEO_H265, MimeTypes.VIDEO_VP9, MimeTypes.VIDEO_AV1).build()
+        watchDecoder(p, c.kind != "file")
         p.addListener(object : Player.Listener {
             override fun onPlayerError(e: PlaybackException) { if (g == gen) next(page, p.currentPosition / 1000.0, e) }
             override fun onPlaybackStateChanged(state: Int) {
@@ -211,6 +234,7 @@ class WispPlayer(private val act: MainActivity) {
         val p = ExoPlayer.Builder(act, renderers()).setMediaSourceFactory(androidx.media3.exoplayer.source.DefaultMediaSourceFactory(Vault.Source.factory))
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(if (audio) C.AUDIO_CONTENT_TYPE_MUSIC else C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .setHandleAudioBecomingNoisy(true).build()
+        watchDecoder(p, false)
         p.addListener(object : Player.Listener {
             override fun onPlayerError(er: PlaybackException) {
                 // A busy or refusing decoder is often just bad timing: give it a moment and try again before giving up.
@@ -292,7 +316,7 @@ class WispPlayer(private val act: MainActivity) {
 
     private fun release() {
         gen++
-        Vault.playing = false
+        Vault.playing = false; softwareDecoding = false; decoder = ""
         catching = false
         handler.removeCallbacks(tick)
         player?.run { stop(); release() }

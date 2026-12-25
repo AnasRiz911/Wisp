@@ -86,7 +86,26 @@ object Net {
 
 /** Reads HLS playlists and downloads a whole (non-live) stream by joining its pieces. */
 object Hls {
-    class Variant(val url: String, val bandwidth: Long, val height: Int, val noSound: Boolean)
+    class Variant(val url: String, val bandwidth: Long, val height: Int, val noSound: Boolean, val codecs: String = "")
+
+    /** True when the phone can decode this video format in hardware. Software decoding of HEVC, VP9 or AV1 is slow and jittery on most phones. */
+    fun hardwareOk(codecs: String): Boolean {
+        val video = codecs.split(',').map { it.trim().lowercase() }.firstOrNull { c -> listOf("avc", "hvc", "hev", "vp0", "vp9", "av01").any { c.startsWith(it) } } ?: return true
+        val mime = when {
+            video.startsWith("avc") -> "video/avc"
+            video.startsWith("hvc") || video.startsWith("hev") -> "video/hevc"
+            video.startsWith("vp08") -> "video/x-vnd.on2.vp8"
+            video.startsWith("vp09") || video.startsWith("vp9") -> "video/x-vnd.on2.vp9"
+            video.startsWith("av01") -> "video/av01"
+            else -> return true
+        }
+        return runCatching {
+            android.media.MediaCodecList(android.media.MediaCodecList.REGULAR_CODECS).codecInfos.any { i ->
+                !i.isEncoder && i.supportedTypes.any { it.equals(mime, true) } &&
+                    (android.os.Build.VERSION.SDK_INT < 29 || i.isHardwareAccelerated)
+            }
+        }.getOrDefault(true)
+    }
     class Seg(val url: String, val offset: Long, val length: Long, val keyUrl: String?, val iv: ByteArray?, val seq: Long)
     class Media(val segs: List<Seg>, val init: Seg?, val live: Boolean, val durSec: Double)
 
@@ -110,7 +129,7 @@ object Hls {
                 while (j < lines.size && (lines[j].isEmpty() || lines[j].startsWith("#"))) j++
                 if (j < lines.size) {
                     val h = a["RESOLUTION"]?.substringAfter('x', "")?.toIntOrNull() ?: 0
-                    out.add(Variant(resolve(base, lines[j]), a["BANDWIDTH"]?.toLongOrNull() ?: 0L, h, separateAudio && a.containsKey("AUDIO")))
+                    out.add(Variant(resolve(base, lines[j]), a["BANDWIDTH"]?.toLongOrNull() ?: 0L, h, separateAudio && a.containsKey("AUDIO"), a["CODECS"].orEmpty()))
                     i = j
                 }
             }
@@ -240,10 +259,10 @@ object Hls {
             runCatching {
                 val t = String(Net.bytes(c.url, c, page))
                 if (isMaster(t)) {
-                    variants(t, c.url).sortedWith(compareByDescending<Variant> { it.height }.thenByDescending { it.bandwidth }).take(6).forEach { v ->
+                    variants(t, c.url).sortedWith(compareByDescending<Variant> { hardwareOk(it.codecs) }.thenByDescending { it.height }.thenByDescending { it.bandwidth }).take(6).forEach { v ->
                         val q = if (v.height > 0) "${v.height}p" else "Stream"
                         val rate = if (v.bandwidth > 0) " · %.1f Mbps".format(v.bandwidth / 1_000_000.0) else ""
-                        out.add(Opt("$q$rate" + if (v.noSound) " · no sound" else "", c, v.url, true))
+                        out.add(Opt("$q$rate" + (if (v.noSound) " · no sound" else "") + (if (hardwareOk(v.codecs)) "" else " · may be slow on this phone"), c, v.url, true))
                     }
                 } else {
                     val m = media(t, c.url)

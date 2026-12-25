@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.3 (2026-12-25)
+- Fix: slow, jittery playback. When a phone has no hardware decoder for a video's format (HEVC, VP9 or AV1 on many phones), Android falls back to a software decoder that is far too slow for HD video. Wisp now (1) prefers H.264, which every phone decodes in hardware, whenever a stream offers it, (2) puts formats the phone can only decode in software at the bottom of the save-quality list and marks them "may be slow on this phone", (3) lowers a stream to 480p automatically if software decoding is unavoidable, and (4) tells you with a short message when it happens, including for saved files, which cannot be converted.
+
 ## 1.12.2 (2026-12-25)
 - Fix: saved videos failing with "The saved file can't be played, Decoder init failed". The player now falls back to the phone's other decoders, including the software ones, when the hardware decoder refuses a file, and retries a few times when the decoder is only busy.
 - The vault's preview pictures no longer compete with the player. Phones have very few video decoders, so previews now wait while a saved video is playing.
