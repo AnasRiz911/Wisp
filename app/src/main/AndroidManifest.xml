@@ -19,6 +19,13 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" tools:node="remove"/>
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" tools:node="remove"/>
     <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" tools:node="remove"/>
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" tools:node="remove"/>
+    <uses-feature android:name="android.hardware.camera" tools:node="remove"/>
+    <uses-feature android:name="android.hardware.camera.any" tools:node="remove"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" tools:node="remove"/>
+    <uses-feature android:name="android.hardware.microphone" tools:node="remove"/>
+    <uses-feature android:name="android.hardware.location" tools:node="remove"/>
+    <uses-feature android:name="android.hardware.location.gps" tools:node="remove"/>
     <queries><package android:name="org.torproject.android"/><package android:name="ch.protonvpn.android"/><package android:name="se.leap.riseupvpn"/><package android:name="org.calyxinstitute.vpn"/></queries>
     <application android:name=".App" android:label="Wisp" android:icon="@mipmap/ic_launcher" android:theme="@style/App"
         android:allowBackup="false" android:fullBackupContent="false" android:usesCleartextTraffic="false">

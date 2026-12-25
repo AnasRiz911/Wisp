@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.1 (2026-12-25)
+- The published app's real permission list was checked after the build. No camera, microphone, location, storage, Bluetooth or contacts permission is present. This update also removes the camera, microphone and location hardware declarations and the high-rate sensor permission that the browser engine adds, so the app no longer announces any of them.
+
 ## 1.12.0 (2026-12-25)
 - Privacy hardening. Camera, microphone, location, contacts, storage, Bluetooth and sensor permissions are now stripped from the app even if a library asks for them, so Android can never grant them. Every permission request from a website is refused, and the engine has the camera, microphone, location, sensors, notifications and WebRTC switched off, along with its console output, telemetry, history, form and password storage and disk caches. Websites cannot read or watch the clipboard.
 - Clipboard: Wisp never reads it. "Copy link" is the only thing it writes; the copy is marked sensitive (no preview pop-up) and removed after 30 seconds unless you copied something else.
