@@ -30,8 +30,78 @@ class MainActivity : ComponentActivity() {
         var blocker = "starting"
         var extensionsDone = false
 
+        /** Engine settings, written fresh at every start. Everything that could reach the camera, microphone, location, sensors or clipboard is off, as are logs, telemetry and disk caches. */
+        private const val GECKO_PREFS = """prefs:
+  media.navigator.enabled: false
+  media.navigator.permission.disabled: false
+  media.getusermedia.browser.enabled: false
+  media.getusermedia.screensharing.enabled: false
+  media.peerconnection.enabled: false
+  permissions.default.camera: 2
+  permissions.default.microphone: 2
+  permissions.default.geo: 2
+  permissions.default.desktop-notification: 2
+  permissions.default.xr: 2
+  permissions.default.persistent-storage: 2
+  geo.enabled: false
+  geo.provider.network.url: ""
+  geo.wifi.uri: ""
+  dom.webnotifications.enabled: false
+  dom.push.enabled: false
+  device.sensors.enabled: false
+  device.sensors.motion.enabled: false
+  device.sensors.orientation.enabled: false
+  device.sensors.ambientLight.enabled: false
+  device.sensors.proximity.enabled: false
+  dom.gamepad.enabled: false
+  dom.webbluetooth.enabled: false
+  dom.serial.enabled: false
+  dom.netinfo.enabled: false
+  dom.vr.enabled: false
+  dom.battery.enabled: false
+  dom.event.clipboardevents.enabled: false
+  dom.events.asyncClipboard: false
+  dom.events.asyncClipboard.clipboardItem: false
+  dom.events.asyncClipboard.readText: false
+  clipboard.autocopy: false
+  browser.send_pings: false
+  network.prefetch-next: false
+  network.dns.disablePrefetch: true
+  network.predictor.enabled: false
+  toolkit.telemetry.enabled: false
+  toolkit.telemetry.unified: false
+  toolkit.telemetry.archive.enabled: false
+  datareporting.healthreport.uploadEnabled: false
+  datareporting.policy.dataSubmissionEnabled: false
+  app.shield.optoutstudies.enabled: false
+  browser.crashReports.unsubmittedCheck.enabled: false
+  browser.tabs.crashReporting.sendReport: false
+  browser.dom.window.dump.enabled: false
+  devtools.console.stdout.content: false
+  devtools.console.stdout.chrome: false
+  browser.cache.disk.enable: false
+  browser.cache.disk_cache_ssl: false
+  browser.cache.offline.enable: false
+  browser.privatebrowsing.autostart: true
+  places.history.enabled: false
+  browser.formfill.enable: false
+  signon.rememberSignons: false
+  signon.autofillForms: false
+  extensions.formautofill.addresses.enabled: false
+  extensions.formautofill.creditCards.enabled: false
+"""
+
+        private fun prefsFile(context: android.content.Context): String {
+            val f = java.io.File(context.applicationContext.noBackupFilesDir, "engine.yaml")
+            runCatching { f.writeText(GECKO_PREFS) }
+            return f.absolutePath
+        }
+
         fun runtime(context: android.content.Context) = instance ?: GeckoRuntime.create(context.applicationContext,
             GeckoRuntimeSettings.Builder()
+                .configFilePath(prefsFile(context))
+                .consoleOutput(false)
+                .debugLogging(false)
                 .contentBlocking(ContentBlocking.Settings.Builder()
                     .antiTracking(ContentBlocking.AntiTracking.STRICT)
                     .enhancedTrackingProtectionLevel(ContentBlocking.EtpLevel.STRICT)
@@ -206,6 +276,14 @@ class MainActivity : ComponentActivity() {
     private fun buildSession(): GeckoSession {
         val s0 = GeckoSession(GeckoSessionSettings.Builder().usePrivateMode(true).useTrackingProtection(true)
             .suspendMediaWhenInactive(true).build())
+        // No site can ever use the camera, microphone, location or anything else that needs a permission. Every request is refused.
+        s0.permissionDelegate = object : GeckoSession.PermissionDelegate {
+            override fun onAndroidPermissionsRequest(session: GeckoSession, permissions: Array<out String>?, callback: GeckoSession.PermissionDelegate.Callback) = callback.reject()
+            override fun onContentPermissionRequest(session: GeckoSession, perm: GeckoSession.PermissionDelegate.ContentPermission): GeckoResult<Int>? =
+                GeckoResult.fromValue(GeckoSession.PermissionDelegate.ContentPermission.VALUE_DENY)
+            override fun onMediaPermissionRequest(session: GeckoSession, uri: String, video: Array<out GeckoSession.PermissionDelegate.MediaSource>?,
+                audio: Array<out GeckoSession.PermissionDelegate.MediaSource>?, callback: GeckoSession.PermissionDelegate.MediaCallback) = callback.reject()
+        }
         s0.navigationDelegate = object : GeckoSession.NavigationDelegate {
             override fun onCanGoBack(s: GeckoSession, value: Boolean) { canGoBack = value }
             override fun onLocationChange(s: GeckoSession, url: String?,

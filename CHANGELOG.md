@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.12.0 (2026-12-25)
+- Privacy hardening. Camera, microphone, location, contacts, storage, Bluetooth and sensor permissions are now stripped from the app even if a library asks for them, so Android can never grant them. Every permission request from a website is refused, and the engine has the camera, microphone, location, sensors, notifications and WebRTC switched off, along with its console output, telemetry, history, form and password storage and disk caches. Websites cannot read or watch the clipboard.
+- Clipboard: Wisp never reads it. "Copy link" is the only thing it writes; the copy is marked sensitive (no preview pop-up) and removed after 30 seconds unless you copied something else.
+- Text boxes tell the keyboard not to learn from what you type and keep autofill out.
+- The build now fails if the code ever adds logging, reads the clipboard, or asks for camera, microphone, location or similar permissions. PRIVACY.md updated.
+
 ## 1.11.0 (2026-12-25)
 - Fixed the in-app updater layout. The progress bar used to appear underneath the buttons and the release notes were shown as raw text. Now the sheet shows "your version → new version" and the download size, the release notes in their own scrolling box (so the buttons always stay visible), and the buttons at the bottom.
 - New squiggly (wavy) update progress: a big percentage, the wavy line, how much is done, download speed, time left, and what it is doing (small patch, applying the patch, full update, handing over to Android). Close the sheet and open it again and the live numbers are still there.

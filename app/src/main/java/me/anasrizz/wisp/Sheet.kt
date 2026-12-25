@@ -49,6 +49,8 @@ class Sheet(activity: Activity, title: String, message: String = "", cancelable:
         it.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or
             (if (multiline) InputType.TYPE_TEXT_FLAG_MULTI_LINE else 0)
         it.maxLines = 8
+        it.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        it.imeOptions = it.imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
         box.addView(Ui.field(it))
     }
     fun button(label: String, close: Boolean = true, run: () -> Unit = {}) = apply {

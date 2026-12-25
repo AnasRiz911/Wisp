@@ -217,7 +217,7 @@ fun VaultGallery(g: GalleryState, onPlay: (Vault.Entry) -> Unit, onDelete: (List
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button({ options = null; onPlay(e) }) { Icon(Icons.Default.PlayArrow, null); Spacer(Modifier.width(6.dp)); Text("Play") }
                             if (e.page.isNotEmpty()) OutlinedButton({
-                                ctx.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Source", e.page))
+                                Clip.copy(ctx, e.page)
                                 android.widget.Toast.makeText(ctx, "Link copied", android.widget.Toast.LENGTH_SHORT).show()
                             }) { Icon(Icons.Default.Link, null); Spacer(Modifier.width(6.dp)); Text("Copy link") }
                             OutlinedButton({ options = null; confirm = listOf(e) }) { Icon(Icons.Default.Delete, null); Spacer(Modifier.width(6.dp)); Text("Delete") }

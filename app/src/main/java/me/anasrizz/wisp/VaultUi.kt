@@ -187,7 +187,7 @@ object VaultUi {
             d.onDismiss { if (reopen) show(a, items, play) }
             d.button("Play", false) { reopen = false; d.dismiss(); play(e) }
             if (e.page.isNotEmpty()) d.button("Copy source link", false) {
-                a.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Source", e.page))
+                Clip.copy(a, e.page)
                 Toast.makeText(a, "Link copied", Toast.LENGTH_SHORT).show()
             }
             d.button("Delete", false) {

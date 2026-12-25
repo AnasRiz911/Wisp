@@ -47,3 +47,20 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-dash:1.4.1")
     implementation("androidx.media3:media3-ui:1.4.1")
 }
+
+// Privacy guard: the build fails if the code ever starts logging, reading the clipboard, or asking for camera, microphone, location or similar permissions.
+val privacyGuard = tasks.register("privacyGuard") {
+    val sources = fileTree("src/main") { include("**/*.kt") }
+    val manifest = file("src/main/AndroidManifest.xml")
+    doLast {
+        val bad = mutableListOf<String>()
+        val banned = Regex("""\bLog\.[a-z]\(|android\.util\.Log\b|\bprintln\(|printStackTrace|getPrimaryClip|\bprimaryClip\b""")
+        sources.forEach { f -> f.readLines().forEachIndexed { i, line -> if (banned.containsMatchIn(line)) bad += "${f.name}:${i + 1}: ${line.trim()}" } }
+        val risky = Regex("""CAMERA|RECORD_AUDIO|LOCATION|CONTACTS|BODY_SENSORS|READ_PHONE|BLUETOOTH|STORAGE|READ_MEDIA|NEARBY""")
+        manifest.readLines().forEachIndexed { i, line ->
+            if (line.contains("<uses-permission") && risky.containsMatchIn(line) && !line.contains("tools:node=\"remove\"")) bad += "AndroidManifest.xml:${i + 1}: ${line.trim()}"
+        }
+        if (bad.isNotEmpty()) throw GradleException("Privacy guard failed:\n" + bad.joinToString("\n"))
+    }
+}
+tasks.configureEach { if (name == "preBuild") dependsOn(privacyGuard) }
