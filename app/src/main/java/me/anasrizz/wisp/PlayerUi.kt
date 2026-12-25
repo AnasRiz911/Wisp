@@ -177,6 +177,7 @@ private fun Full(p: WispPlayer) {
             }
         }
         hud?.let { Surface(Modifier.align(Alignment.TopCenter).padding(top = 80.dp), shape = CircleShape, color = Color(0xCC000000)) { Text(it, Modifier.padding(horizontal = 20.dp, vertical = 10.dp), color = Color.White) } }
+        if (p.catching) Surface(Modifier.align(Alignment.TopCenter).padding(top = 80.dp), shape = CircleShape, color = Color(0xCC000000)) { Text("Skipping to ${time(p.catchTarget)}...", Modifier.padding(horizontal = 20.dp, vertical = 10.dp), color = Color.White) }
         if (boost) Surface(Modifier.align(Alignment.TopCenter).padding(top = 24.dp), shape = CircleShape, color = MaterialTheme.colorScheme.primary) { Text("2x", Modifier.padding(horizontal = 16.dp, vertical = 6.dp), color = MaterialTheme.colorScheme.onPrimary) }
 
         AnimatedVisibility(controls, Modifier.fillMaxSize(), enter = fadeIn(), exit = fadeOut()) {

@@ -60,6 +60,10 @@ class WispPlayer(private val act: MainActivity) {
                 buffered = it.bufferedPosition
                 playing = it.isPlaying
                 buffering = it.playbackState == Player.STATE_BUFFERING
+                if (catching) {
+                    if (it.currentPosition >= catchTarget - 250 || it.playbackState == Player.STATE_ENDED) stopCatching(it)
+                    else pos = it.currentPosition
+                }
             }
             if (open) handler.postDelayed(this, 250)
         }
@@ -216,16 +220,33 @@ class WispPlayer(private val act: MainActivity) {
         if (mirror) { cmd(if (playing) "pause" else "play"); return }
         player?.let { if (it.playbackState == Player.STATE_ENDED) it.seekTo(0); it.playWhenReady = !it.isPlaying }
     }
+    // Fallback for files with no time index: restart if needed, then race ahead silently to the wanted spot.
+    var catching by mutableStateOf(false)
+    var catchTarget by mutableLongStateOf(0L)
+    private var resumeAfter = true
+
     fun seekTo(ms: Long) {
         if (mirror) { pos = ms; cmd("seek") { put("t", ms / 1000.0) }; return }
         val pl = player ?: return
-        // A file with no time index cannot be skipped in; the player would only restart it from the beginning.
-        if (pl.playbackState == Player.STATE_READY && !pl.isCurrentMediaItemSeekable) {
-            android.widget.Toast.makeText(act, "This file has no time index, so it can't be skipped. It plays from the start.", android.widget.Toast.LENGTH_SHORT).show()
-            return
-        }
-        pos = ms; pl.seekTo(ms.coerceIn(0, if (dur > 0) dur else Long.MAX_VALUE))
+        val target = ms.coerceIn(0, if (dur > 0) dur else Long.MAX_VALUE)
+        if (pl.playbackState == Player.STATE_READY && !pl.isCurrentMediaItemSeekable) { catchUp(pl, target); return }
+        stopCatching(pl)
+        pos = target; pl.seekTo(target)
     }
+
+    private fun catchUp(pl: ExoPlayer, target: Long) {
+        if (!catching) resumeAfter = pl.playWhenReady
+        if (target < pl.currentPosition - 300) pl.seekTo(0)   // can't go back, so start over and race forward
+        catchTarget = target; pos = target; catching = true
+        pl.volume = 0f; pl.setPlaybackSpeed(16f); pl.playWhenReady = true
+    }
+
+    private fun stopCatching(pl: ExoPlayer) {
+        if (!catching) return
+        catching = false
+        pl.setPlaybackSpeed(rate); pl.volume = if (muted) 0f else 1f; pl.playWhenReady = resumeAfter
+    }
+
     fun seekBy(ms: Long) = seekTo((pos + ms).coerceAtLeast(0))
     fun speed(r: Float) { rate = r; if (mirror) cmd("rate") { put("r", r.toDouble()) } else player?.setPlaybackSpeed(r) }
     fun mute(on: Boolean) { muted = on; if (mirror) cmd("mute") { put("m", on) } else player?.volume = if (on) 0f else 1f }
@@ -242,6 +263,7 @@ class WispPlayer(private val act: MainActivity) {
 
     private fun release() {
         gen++
+        catching = false
         handler.removeCallbacks(tick)
         player?.run { stop(); release() }
         player = null; playing = false; buffering = false; aspect = 0f
